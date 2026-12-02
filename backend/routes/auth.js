@@ -228,7 +228,7 @@ router.post('/forgot-password', async (req, res) => {
     return res.status(400).json({ error: 'नया पासवर्ड कम से कम 6 अक्षरों का होना चाहिए।' });
   }
 
-  const cleanPhone = phone.trim();
+  const cleanPhone = normalizePhone(phone);
   let user = db.prepare('SELECT id, name, phone, role, status, security_hint FROM users WHERE phone = ?').get(cleanPhone);
   if (!user) {
     try {

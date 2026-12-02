@@ -96,7 +96,17 @@ router.post('/rounds', authMiddleware, adminOnly, (req, res) => {
     : totalCollected.total;
 
   // Check if round already exists
-  const existing = db.prepare('SELECT id FROM committee_rounds WHERE month = ? AND year = ?').get(parseInt(month), parseInt(year));
+  const existing = db.prepare('SELECT id, winner_user_id, total_collected, payout_amount FROM committee_rounds WHERE month = ? AND year = ?').get(parseInt(month), parseInt(year));
+
+  // If replacing an existing winner/payout on this round, reverse previous custom_debit adjustment
+  if (existing && existing.winner_user_id) {
+    const prevPayout = existing.payout_amount > 0 ? existing.payout_amount : existing.total_collected;
+    if (prevPayout > 0) {
+      db.prepare('UPDATE users SET custom_debit = MAX(0, custom_debit - ?) WHERE id = ? AND custom_debit IS NOT NULL')
+        .run(prevPayout, existing.winner_user_id);
+    }
+  }
+
   if (existing) {
     db.prepare(`
       UPDATE committee_rounds 
@@ -109,6 +119,20 @@ router.post('/rounds', authMiddleware, adminOnly, (req, res) => {
       VALUES (?, ?, ?, ?, ?, ?)
     `).run(parseInt(month), parseInt(year), parseInt(winner_user_id), totalCollected.total, actualPayout, notes || null);
   }
+
+  // Update winner's custom_debit if they have a custom ledger baseline set
+  if (actualPayout > 0) {
+    db.prepare('UPDATE users SET custom_debit = custom_debit + ? WHERE id = ? AND custom_debit IS NOT NULL')
+      .run(actualPayout, parseInt(winner_user_id));
+  }
+
+  // Mark winner's payout application (if any) as approved for this round
+  try {
+    db.prepare("UPDATE payout_requests SET status = 'pending' WHERE month = ? AND year = ? AND status = 'approved'")
+      .run(parseInt(month), parseInt(year));
+    db.prepare("UPDATE payout_requests SET status = 'approved' WHERE user_id = ? AND month = ? AND year = ?")
+      .run(parseInt(winner_user_id), parseInt(month), parseInt(year));
+  } catch (e) {}
 
   const winner = db.prepare('SELECT name, phone FROM users WHERE id = ?').get(parseInt(winner_user_id));
 
