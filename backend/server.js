@@ -11,6 +11,17 @@ const db = require('./database');
 const { uploadsDir } = require('./utils/storagePath');
 
 const app = express();
+app.set('etag', false);
+
+// Prevent browser/proxy caching of dynamic API responses
+app.use((req, res, next) => {
+  if (req.path.startsWith('/api') || !req.path.startsWith('/uploads')) {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+  }
+  next();
+});
 
 // Middleware
 app.use(cors());
@@ -18,19 +29,16 @@ app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 
 // Ensure DB is ready and synchronized before handling requests
-let lastSyncCheck = 0;
 app.use(async (req, res, next) => {
   try {
     await db.ensureReady();
     const isWriteMethod = ['POST', 'PUT', 'DELETE', 'PATCH'].includes(req.method);
     const isReadOnlyPost = req.path === '/api/auth/login' || req.path === '/auth/login';
-    const now = Date.now();
 
     if (isWriteMethod && !isReadOnlyPost) {
       // Force fresh read from GitHub right before any write mutation so we never overwrite newer remote data
       await db.refreshFromGitHub(true);
-    } else if (now - lastSyncCheck > 3000) {
-      lastSyncCheck = now;
+    } else {
       await db.refreshFromGitHub(false);
     }
     next();

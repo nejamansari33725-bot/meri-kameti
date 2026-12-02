@@ -9,8 +9,10 @@ let isReady = false;
 let initPromise = null;
 let currentDataHash = null;
 let currentGitSha = null;
+let lastExportedAt = 0;
 let isDirty = false;
 let lastRefreshTime = 0;
+let refreshPromise = null;
 
 const { dbPath, baseDir } = require('./utils/storagePath');
 const liveDataPath = path.join(__dirname, '../data/live_data.json');
@@ -68,69 +70,57 @@ function scheduleGitHubSync() {
   }, 300);
 }
 
-async function fetchFromGitHub(preferFreshApi = false) {
-  const fetchViaApi = async () => {
-    const headers = {
-      'User-Agent': 'MeraKameti-Sync',
-      'Accept': 'application/vnd.github.v3+json'
-    };
-    if (GITHUB_TOKEN && !GITHUB_TOKEN.includes('osqaLnw3O1vHCDgtRzse8wbte3cPhC1aYLic')) {
-      headers['Authorization'] = `token ${GITHUB_TOKEN}`;
-    }
-    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_FILE}`, { headers });
-    if (res.ok) {
-      const json = await res.json();
-      if (json.content) {
-        const decoded = Buffer.from(json.content, 'base64').toString('utf8');
-        const parsed = JSON.parse(decoded);
-        if (parsed && Array.isArray(parsed.users) && parsed.users.length > 0) {
-          return { data: parsed, gitSha: json.sha || null };
+async function fetchFromGitHub(useConditionalEtag = false) {
+  const hasValidToken = GITHUB_TOKEN && !GITHUB_TOKEN.includes('osqaLnw3O1vHCDgtRzse8wbte3cPhC1aYLic');
+
+  // 1. First attempt: GitHub REST API (zero CDN cache lag, supports ETag 304 free checks)
+  if (hasValidToken) {
+    try {
+      const headers = {
+        'Authorization': `token ${GITHUB_TOKEN}`,
+        'User-Agent': 'MeraKameti-Sync',
+        'Accept': 'application/vnd.github.v3+json',
+        'Cache-Control': 'no-cache'
+      };
+      if (useConditionalEtag && currentGitSha) {
+        headers['If-None-Match'] = `"${currentGitSha}"`;
+      }
+      const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_FILE}`, { headers });
+      if (res.status === 304) {
+        return { notModified: true };
+      }
+      if (res.ok) {
+        const json = await res.json();
+        if (json.content) {
+          const decoded = Buffer.from(json.content, 'base64').toString('utf8');
+          const parsed = JSON.parse(decoded);
+          if (parsed && Array.isArray(parsed.users) && parsed.users.length > 0) {
+            return { data: parsed, gitSha: json.sha || null };
+          }
         }
       }
+    } catch (e) {
+      console.warn('⚠️ GitHub API fetch warning:', e.message);
     }
-    return null;
-  };
+  }
 
-  const fetchViaRaw = async () => {
+  // 2. Second attempt: Direct fetch from raw.githubusercontent.com (public fallback)
+  try {
     const rawRes = await fetch(`https://raw.githubusercontent.com/${GITHUB_REPO}/main/${GITHUB_FILE}?_t=${Date.now()}`, {
       headers: { 'User-Agent': 'MeraKameti-Sync' }
     });
     if (rawRes.ok) {
       const parsed = await rawRes.json();
       if (parsed && Array.isArray(parsed.users) && parsed.users.length > 0) {
-        console.log(`🌐 Successfully fetched ${parsed.users.length} members directly from raw GitHub!`);
+        console.log(`🌐 Successfully fetched ${parsed.users.length} members from raw GitHub fallback`);
         return { data: parsed, gitSha: null };
       }
     }
-    return null;
-  };
-
-  if (preferFreshApi) {
-    try {
-      const apiRes = await fetchViaApi();
-      if (apiRes) return apiRes;
-    } catch (e) {
-      console.warn('⚠️ GitHub API fresh fetch warning:', e.message);
-    }
-  }
-
-  try {
-    const rawRes = await fetchViaRaw();
-    if (rawRes) return rawRes;
   } catch (e) {
     console.warn('⚠️ raw.githubusercontent.com fetch warning:', e.message);
   }
 
-  if (!preferFreshApi) {
-    try {
-      const apiRes = await fetchViaApi();
-      if (apiRes) return apiRes;
-    } catch (e) {
-      console.warn('⚠️ GitHub API fetch warning:', e.message);
-    }
-  }
-
-  // Fallback: Bundled local live_data.json
+  // 3. Fallback: Bundled local live_data.json
   try {
     const bundled = require('../data/live_data.json');
     if (bundled && Array.isArray(bundled.users) && bundled.users.length > 0) {
@@ -147,30 +137,48 @@ async function refreshFromGitHub(force = false) {
   if (isDirty) return;
 
   const now = Date.now();
-  if (!force && (now - lastRefreshTime < 3000)) {
+  // Short 250ms micro-cache deduplicates parallel API calls from a single page load, while reloads always check GitHub
+  if (!force && (now - lastRefreshTime < 250)) {
     return;
   }
-  lastRefreshTime = now;
 
-  try {
-    const remote = await fetchFromGitHub(force);
-    if (!remote || !remote.data || !Array.isArray(remote.data.users)) {
-      return;
-    }
-
-    const dataHash = require('crypto').createHash('md5').update(JSON.stringify(remote.data)).digest('hex');
-    if (remote.gitSha) currentGitSha = remote.gitSha;
-    if (currentDataHash && dataHash === currentDataHash) {
-      return; // Already up to date
-    }
-
-    currentDataHash = dataHash;
-    populateTables(remote.data);
-    saveToDisk();
-    console.log(`🔄 Refreshed database state from GitHub! (${remote.data.users.length} members loaded)`);
-  } catch (err) {
-    console.warn('⚠️ refreshFromGitHub error:', err.message);
+  if (refreshPromise) {
+    return refreshPromise;
   }
+
+  refreshPromise = (async () => {
+    try {
+      const remote = await fetchFromGitHub(!force);
+      lastRefreshTime = Date.now();
+      if (!remote) return;
+      if (remote.notModified) return;
+      if (!remote.data || !Array.isArray(remote.data.users)) return;
+
+      const remoteExportedAt = remote.data.exported_at ? Date.parse(remote.data.exported_at) : 0;
+      if (lastExportedAt > 0 && remoteExportedAt > 0 && remoteExportedAt < lastExportedAt) {
+        console.warn('⚠️ Ignored stale GitHub response older than current container state');
+        return;
+      }
+
+      const dataHash = require('crypto').createHash('md5').update(JSON.stringify(remote.data)).digest('hex');
+      if (remote.gitSha) currentGitSha = remote.gitSha;
+      if (remoteExportedAt > 0) lastExportedAt = remoteExportedAt;
+      if (currentDataHash && dataHash === currentDataHash) {
+        return; // Already up to date
+      }
+
+      currentDataHash = dataHash;
+      populateTables(remote.data);
+      saveToDisk();
+      console.log(`🔄 Refreshed database state from GitHub! (${remote.data.users.length} members loaded)`);
+    } catch (err) {
+      console.warn('⚠️ refreshFromGitHub error:', err.message);
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+
+  return refreshPromise;
 }
 
 async function syncToGitHub() {
@@ -237,6 +245,7 @@ async function syncToGitHub() {
       const result = await putRes.json();
       currentGitSha = result.content ? result.content.sha : null;
       currentDataHash = require('crypto').createHash('md5').update(JSON.stringify(payload)).digest('hex');
+      lastExportedAt = payload.exported_at ? Date.parse(payload.exported_at) : Date.now();
       lastRefreshTime = Date.now();
       isDirty = false;
       console.log(`☁️ Database persisted to GitHub! SHA: ${currentGitSha ? currentGitSha.substring(0, 7) : 'ok'}`);
@@ -575,6 +584,7 @@ async function populateFromLiveData() {
       loadedData = remote.data;
       currentDataHash = require('crypto').createHash('md5').update(JSON.stringify(loadedData)).digest('hex');
       if (remote.gitSha) currentGitSha = remote.gitSha;
+      if (loadedData.exported_at) lastExportedAt = Date.parse(loadedData.exported_at) || 0;
       lastRefreshTime = Date.now();
       console.log(`🌐 Loaded latest live data directly from GitHub (${loadedData.users.length} members loaded)`);
     }
