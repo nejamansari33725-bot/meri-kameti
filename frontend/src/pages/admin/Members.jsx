@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api, { getImageUrl } from '../../api/axios'
+import { getYearOptions } from '../../utils/dateOptions'
 
 const MONTH_NAMES = ['', 'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December']
@@ -719,7 +720,7 @@ export default function Members() {
                       value={fineYear}
                       onChange={e => setFineYear(parseInt(e.target.value))}
                     >
-                      {[2024, 2025, 2026, 2027].map(y => (
+                      {getYearOptions().map(y => (
                         <option key={y} value={y}>{y}</option>
                       ))}
                     </select>

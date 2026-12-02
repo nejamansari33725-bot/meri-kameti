@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import api, { getImageUrl } from '../../api/axios'
+import { getYearOptions } from '../../utils/dateOptions'
 
 const MONTH_NAMES = ['', 'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December']
@@ -106,7 +107,7 @@ export default function CommitteeWinner() {
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">वर्ष (Year)</label>
             <select className="input w-28" value={year} onChange={e => setYear(parseInt(e.target.value))}>
-              {[2024, 2025, 2026, 2027].map(y => <option key={y} value={y}>{y}</option>)}
+              {getYearOptions().map(y => <option key={y} value={y}>{y}</option>)}
             </select>
           </div>
           <div className="flex-1 min-w-[200px]">
