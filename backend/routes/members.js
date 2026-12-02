@@ -445,7 +445,9 @@ router.put('/:id/edit-details', authMiddleware, adminOnly, async (req, res) => {
   let updatedPhone = member.phone;
 
   if (phone && phone.trim() && phone.trim() !== member.phone) {
-    const cleanPhone = phone.trim();
+    const raw = phone.trim();
+    const digits = raw.replace(/\D/g, '');
+    const cleanPhone = digits.length >= 10 ? digits.slice(-10) : raw;
     const existing = db.prepare('SELECT id FROM users WHERE phone = ? AND id != ?').get(cleanPhone, memberId);
     if (existing) {
       return res.status(400).json({ error: 'Yeh phone number pehle se kisi aur sadasya ke pass registered hai.' });

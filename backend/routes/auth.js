@@ -2,29 +2,18 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const multer = require('multer');
-const path = require('path');
 const db = require('../database');
 const { authMiddleware } = require('../middleware/auth');
 const { notifyWhatsApp } = require('../utils/whatsapp');
-const { uploadsDir } = require('../utils/storagePath');
+const { createImageUpload, persistUploadedFile } = require('../utils/uploadHelper');
 
-// Multer setup for profile photo uploads
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadsDir),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    cb(null, `avatar_${Date.now()}${ext}`);
-  }
-});
-const upload = multer({
-  storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    if (file.mimetype.startsWith('image/')) cb(null, true);
-    else cb(new Error('Sirf images upload kar sakte hain.'));
-  }
-});
+function normalizePhone(raw) {
+  const trimmed = String(raw || '').trim();
+  const digits = trimmed.replace(/\D/g, '');
+  return digits.length >= 10 ? digits.slice(-10) : trimmed;
+}
+
+const upload = createImageUpload('Sirf images upload kar sakte hain.');
 
 // Register new member (pending approval)
 router.post('/register', (req, res) => {
@@ -33,7 +22,7 @@ router.post('/register', (req, res) => {
     return res.status(400).json({ error: 'Naam, phone aur password zaroori hain.' });
   }
 
-  const cleanPhone = phone.trim();
+  const cleanPhone = normalizePhone(phone);
   const existing = db.prepare('SELECT id, status FROM users WHERE phone = ?').get(cleanPhone);
   if (existing) {
     if (existing.status === 'pending') {
@@ -197,7 +186,7 @@ router.put('/profile', authMiddleware, upload.single('photo'), async (req, res) 
   const updatedName = isAdmin ? (name || user.name) : user.name;
   const updatedPhone = isAdmin ? (phone || user.phone) : user.phone;
   const updatedEmail = email !== undefined ? email : user.email;
-  const photoUrl = req.file ? `/uploads/${req.file.filename}` : user.profile_photo;
+  const photoUrl = req.file ? await persistUploadedFile(req.file, 'avatar', db) : user.profile_photo;
   const updatedHint = security_hint !== undefined ? (security_hint ? security_hint.trim() : null) : user.security_hint;
 
   db.prepare(`

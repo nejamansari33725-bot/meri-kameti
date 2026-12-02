@@ -1,31 +1,10 @@
 const express = require('express');
 const router = express.Router();
-const multer = require('multer');
-const path = require('path');
 const db = require('../database');
 const { authMiddleware, adminOnly } = require('../middleware/auth');
-const { uploadsDir } = require('../utils/storagePath');
+const { createImageUpload, persistUploadedFile } = require('../utils/uploadHelper');
 
-// Multer for QR code uploads (stored on persistent cloud volume)
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadsDir),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    cb(null, `qr_${Date.now()}${ext}`);
-  }
-});
-const upload = multer({
-  storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    const allowed = /jpeg|jpg|png|gif|webp/;
-    if (allowed.test(path.extname(file.originalname).toLowerCase())) {
-      cb(null, true);
-    } else {
-      cb(new Error('Sirf images allow hain (jpg, png, webp).'));
-    }
-  }
-});
+const upload = createImageUpload('Sirf images allow hain (jpg, png, webp).');
 
 // Get settings (public for all authenticated members and guests)
 router.get('/', (req, res) => {
@@ -36,7 +15,7 @@ router.get('/', (req, res) => {
 });
 
 // Update settings (Admin only)
-router.put('/', authMiddleware, adminOnly, upload.single('qr_image'), (req, res) => {
+router.put('/', authMiddleware, adminOnly, upload.single('qr_image'), async (req, res) => {
   const { committee_name, upi_id, upi_name, default_late_fine, whatsapp_group_link } = req.body;
   
   const upsert = db.prepare(`
@@ -51,8 +30,8 @@ router.put('/', authMiddleware, adminOnly, upload.single('qr_image'), (req, res)
   if (whatsapp_group_link !== undefined) upsert.run('whatsapp_group_link', whatsapp_group_link);
 
   if (req.file) {
-    const qrUrl = `/uploads/${req.file.filename}`;
-    upsert.run('qr_code_url', qrUrl);
+    const qrUrl = await persistUploadedFile(req.file, 'qr', db);
+    if (qrUrl) upsert.run('qr_code_url', qrUrl);
   }
 
   // Fetch updated settings

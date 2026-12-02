@@ -22,8 +22,14 @@ let lastSyncCheck = 0;
 app.use(async (req, res, next) => {
   try {
     await db.ensureReady();
+    const isWriteMethod = ['POST', 'PUT', 'DELETE', 'PATCH'].includes(req.method);
+    const isReadOnlyPost = req.path === '/api/auth/login' || req.path === '/auth/login';
     const now = Date.now();
-    if (now - lastSyncCheck > 3000) {
+
+    if (isWriteMethod && !isReadOnlyPost) {
+      // Force fresh read from GitHub right before any write mutation so we never overwrite newer remote data
+      await db.refreshFromGitHub(true);
+    } else if (now - lastSyncCheck > 3000) {
       lastSyncCheck = now;
       await db.refreshFromGitHub(false);
     }
@@ -34,13 +40,15 @@ app.use(async (req, res, next) => {
   }
 });
 
-// Await GitHub commit persistence on write requests
+// Await GitHub commit persistence ONLY when DB was actually modified (db.isDirty)
 app.use((req, res, next) => {
   if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(req.method)) {
     const originalJson = res.json.bind(res);
     res.json = async function (data) {
       try {
-        await db.syncToGitHub();
+        if (db.isDirty) {
+          await db.syncToGitHub();
+        }
       } catch (err) {
         console.warn('GitHub write sync error:', err.message);
       }

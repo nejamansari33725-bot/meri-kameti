@@ -1,10 +1,25 @@
 const express = require('express');
 const router = express.Router();
-const multer = require('multer');
-const path = require('path');
 const db = require('../database');
 const { authMiddleware, adminOnly } = require('../middleware/auth');
 const { notifyWhatsApp } = require('../utils/whatsapp');
+const { createImageUpload, persistUploadedFile } = require('../utils/uploadHelper');
+
+// Apply approved payment amounts to a member's custom ledger baseline if set
+function applyApprovedPaymentToCustomLedger(userId, installment, repayment, fine) {
+  if (installment > 0) {
+    db.prepare('UPDATE users SET custom_credit = custom_credit + ? WHERE id = ? AND custom_credit IS NOT NULL')
+      .run(installment, userId);
+  }
+  if (repayment > 0) {
+    db.prepare('UPDATE users SET custom_debit = MAX(0, custom_debit - ?) WHERE id = ? AND custom_debit IS NOT NULL')
+      .run(repayment, userId);
+  }
+  if (fine > 0) {
+    db.prepare('UPDATE users SET custom_late_fine = custom_late_fine + ? WHERE id = ? AND custom_late_fine IS NOT NULL')
+      .run(fine, userId);
+  }
+}
 
 // Helper to settle unpaid late fines for a member when a payment with late fine is approved
 function settleMemberLateFines(userId, paymentId, fineAmount, month, year) {
@@ -57,31 +72,10 @@ function settleMemberLateFines(userId, paymentId, fineAmount, month, year) {
   }
 }
 
-const { uploadsDir } = require('../utils/storagePath');
-
-// Multer setup for screenshot uploads (stored on persistent cloud storage)
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadsDir),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    cb(null, `payment_${Date.now()}${ext}`);
-  }
-});
-const upload = multer({
-  storage,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
-  fileFilter: (req, file, cb) => {
-    const allowed = /jpeg|jpg|png|gif|webp/;
-    if (allowed.test(path.extname(file.originalname).toLowerCase())) {
-      cb(null, true);
-    } else {
-      cb(new Error('Sirf images allow hain (jpg, png, gif, webp).'));
-    }
-  }
-});
+const upload = createImageUpload('Sirf images allow hain (jpg, png, gif, webp).');
 
 // Submit payment (member or admin)
-router.post('/', authMiddleware, upload.single('screenshot'), (req, res) => {
+router.post('/', authMiddleware, upload.single('screenshot'), async (req, res) => {
   const { amount, reference_no, note, month, year, late_fine, repayment_amount } = req.body;
   if (!month || !year) {
     return res.status(400).json({ error: 'महीना (Month) और वर्ष (Year) चुनना आवश्यक है।' });
@@ -95,7 +89,7 @@ router.post('/', authMiddleware, upload.single('screenshot'), (req, res) => {
     return res.status(400).json({ error: 'कृपया किश्त, लेट फाइन या उठाया हुआ पैसा वापसी में से कोई एक राशि दर्ज करें।' });
   }
 
-  const screenshotPath = req.file ? `/uploads/${req.file.filename}` : null;
+  const screenshotPath = req.file ? await persistUploadedFile(req.file, 'payment', db) : null;
   const initialStatus = req.user.role === 'admin' ? 'approved' : 'pending';
 
   // 1. Kisht (installment) check: Member can pay again after a minimum of 15 days from their previous installment!
@@ -126,10 +120,10 @@ router.post('/', authMiddleware, upload.single('screenshot'), (req, res) => {
     }
   }
 
-  // 2. Check if there is an existing standalone fine-only record (amount = 0) to merge into if installment > 0
+  // 2. Check if there is a pending standalone fine-only record (amount = 0) to merge into if installment > 0
   const existingFineOnly = db.prepare(
-    'SELECT id, amount, late_fine, repayment_amount FROM payments WHERE user_id = ? AND month = ? AND year = ? AND amount = 0 AND status != ?'
-  ).get(req.user.id, parseInt(month), parseInt(year), 'rejected');
+    'SELECT id, amount, late_fine, repayment_amount FROM payments WHERE user_id = ? AND month = ? AND year = ? AND amount = 0 AND status = ?'
+  ).get(req.user.id, parseInt(month), parseInt(year), 'pending');
 
   let paymentId;
   if (existingFineOnly && installment > 0) {
@@ -174,9 +168,12 @@ router.post('/', authMiddleware, upload.single('screenshot'), (req, res) => {
     paymentId = result.lastInsertRowid;
   }
 
-  // If approved immediately (e.g. admin action) and late fine is included, settle unpaid dues
-  if (initialStatus === 'approved' && fine > 0) {
-    settleMemberLateFines(req.user.id, paymentId, fine, parseInt(month), parseInt(year));
+  // If approved immediately (e.g. admin self-payment), settle dues & update custom ledger baseline
+  if (initialStatus === 'approved') {
+    if (fine > 0) {
+      settleMemberLateFines(req.user.id, paymentId, fine, parseInt(month), parseInt(year));
+    }
+    applyApprovedPaymentToCustomLedger(req.user.id, installment, repayment, fine);
   }
 
   // Notify admin via WhatsApp if submitted by a member
@@ -261,18 +258,7 @@ router.put('/:id/approve', authMiddleware, adminOnly, (req, res) => {
   }
 
   // If member has custom ledger baseline, update it with newly approved amounts
-  if (payment.amount > 0) {
-    db.prepare('UPDATE users SET custom_credit = custom_credit + ? WHERE id = ? AND custom_credit IS NOT NULL')
-      .run(payment.amount, payment.user_id);
-  }
-  if (payment.repayment_amount > 0) {
-    db.prepare('UPDATE users SET custom_debit = MAX(0, custom_debit - ?) WHERE id = ? AND custom_debit IS NOT NULL')
-      .run(payment.repayment_amount, payment.user_id);
-  }
-  if (fine > 0) {
-    db.prepare('UPDATE users SET custom_late_fine = custom_late_fine + ? WHERE id = ? AND custom_late_fine IS NOT NULL')
-      .run(fine, payment.user_id);
-  }
+  applyApprovedPaymentToCustomLedger(payment.user_id, payment.amount, payment.repayment_amount, fine);
 
   // Notify member
   const member = db.prepare('SELECT name, phone FROM users WHERE id = ?').get(payment.user_id);
@@ -334,11 +320,22 @@ router.put('/:id/reject', authMiddleware, adminOnly, (req, res) => {
 router.put('/:id/late-fine', authMiddleware, adminOnly, (req, res) => {
   const { late_fine, admin_note } = req.body;
   const fine = late_fine !== undefined && parseFloat(late_fine) >= 0 ? parseFloat(late_fine) : 0;
+  const existing = db.prepare('SELECT user_id, late_fine, status FROM payments WHERE id = ?').get(req.params.id);
+  if (!existing) return res.status(404).json({ error: 'Payment nahi mila.' });
+
   db.prepare(`
     UPDATE payments 
     SET late_fine = ?, admin_note = COALESCE(?, admin_note)
     WHERE id = ?
   `).run(fine, admin_note || null, req.params.id);
+
+  if (existing.status === 'approved') {
+    const diff = fine - (parseFloat(existing.late_fine) || 0);
+    if (diff !== 0) {
+      db.prepare('UPDATE users SET custom_late_fine = MAX(0, custom_late_fine + ?) WHERE id = ? AND custom_late_fine IS NOT NULL')
+        .run(diff, existing.user_id);
+    }
+  }
   res.json({ message: 'Late fine update ho gaya! ✅' });
 });
 

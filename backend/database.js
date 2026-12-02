@@ -7,7 +7,9 @@ let SQL = null;
 let db = null;
 let isReady = false;
 let initPromise = null;
-let currentSha = null;
+let currentDataHash = null;
+let currentGitSha = null;
+let isDirty = false;
 let lastRefreshTime = 0;
 
 const { dbPath, baseDir } = require('./utils/storagePath');
@@ -58,31 +60,16 @@ function saveToDisk() {
 
 let syncTimer = null;
 function scheduleGitHubSync() {
+  isDirty = true;
+  if (process.env.VERCEL) return; // Vercel awaits syncToGitHub() synchronously before HTTP response finishes
   if (syncTimer) clearTimeout(syncTimer);
   syncTimer = setTimeout(() => {
     syncToGitHub().catch(e => console.error('GitHub sync background error:', e.message));
   }, 300);
 }
 
-async function fetchFromGitHub() {
-  // 1. First attempt: Direct fetch from raw.githubusercontent.com (Public, no token required, never expires, immune to 401)
-  try {
-    const rawRes = await fetch(`https://raw.githubusercontent.com/${GITHUB_REPO}/main/${GITHUB_FILE}?_t=${Date.now()}`, {
-      headers: { 'User-Agent': 'MeraKameti-Sync' }
-    });
-    if (rawRes.ok) {
-      const parsed = await rawRes.json();
-      if (parsed && Array.isArray(parsed.users) && parsed.users.length > 0) {
-        console.log(`🌐 Successfully fetched ${parsed.users.length} members directly from raw GitHub!`);
-        return { data: parsed, sha: 'raw-' + Date.now() };
-      }
-    }
-  } catch (e) {
-    console.warn('⚠️ raw.githubusercontent.com fetch warning:', e.message);
-  }
-
-  // 2. Second attempt: GitHub REST API (with or without token)
-  try {
+async function fetchFromGitHub(preferFreshApi = false) {
+  const fetchViaApi = async () => {
     const headers = {
       'User-Agent': 'MeraKameti-Sync',
       'Accept': 'application/vnd.github.v3+json'
@@ -96,19 +83,59 @@ async function fetchFromGitHub() {
       if (json.content) {
         const decoded = Buffer.from(json.content, 'base64').toString('utf8');
         const parsed = JSON.parse(decoded);
-        return { data: parsed, sha: json.sha };
+        if (parsed && Array.isArray(parsed.users) && parsed.users.length > 0) {
+          return { data: parsed, gitSha: json.sha || null };
+        }
       }
     }
-  } catch (e) {
-    console.warn('⚠️ GitHub API fetch warning:', e.message);
+    return null;
+  };
+
+  const fetchViaRaw = async () => {
+    const rawRes = await fetch(`https://raw.githubusercontent.com/${GITHUB_REPO}/main/${GITHUB_FILE}?_t=${Date.now()}`, {
+      headers: { 'User-Agent': 'MeraKameti-Sync' }
+    });
+    if (rawRes.ok) {
+      const parsed = await rawRes.json();
+      if (parsed && Array.isArray(parsed.users) && parsed.users.length > 0) {
+        console.log(`🌐 Successfully fetched ${parsed.users.length} members directly from raw GitHub!`);
+        return { data: parsed, gitSha: null };
+      }
+    }
+    return null;
+  };
+
+  if (preferFreshApi) {
+    try {
+      const apiRes = await fetchViaApi();
+      if (apiRes) return apiRes;
+    } catch (e) {
+      console.warn('⚠️ GitHub API fresh fetch warning:', e.message);
+    }
   }
 
-  // 3. Third attempt: Bundled local live_data.json fallback
+  try {
+    const rawRes = await fetchViaRaw();
+    if (rawRes) return rawRes;
+  } catch (e) {
+    console.warn('⚠️ raw.githubusercontent.com fetch warning:', e.message);
+  }
+
+  if (!preferFreshApi) {
+    try {
+      const apiRes = await fetchViaApi();
+      if (apiRes) return apiRes;
+    } catch (e) {
+      console.warn('⚠️ GitHub API fetch warning:', e.message);
+    }
+  }
+
+  // Fallback: Bundled local live_data.json
   try {
     const bundled = require('../data/live_data.json');
     if (bundled && Array.isArray(bundled.users) && bundled.users.length > 0) {
       console.log(`📦 Loaded ${bundled.users.length} members from local bundled live_data.json fallback`);
-      return { data: bundled, sha: 'bundled-local' };
+      return { data: bundled, gitSha: null };
     }
   } catch (e) {}
 
@@ -116,6 +143,9 @@ async function fetchFromGitHub() {
 }
 
 async function refreshFromGitHub(force = false) {
+  // Never overwrite unsaved in-memory mutations during a refresh
+  if (isDirty) return;
+
   const now = Date.now();
   if (!force && (now - lastRefreshTime < 3000)) {
     return;
@@ -123,17 +153,18 @@ async function refreshFromGitHub(force = false) {
   lastRefreshTime = now;
 
   try {
-    const remote = await fetchFromGitHub();
+    const remote = await fetchFromGitHub(force);
     if (!remote || !remote.data || !Array.isArray(remote.data.users)) {
       return;
     }
 
     const dataHash = require('crypto').createHash('md5').update(JSON.stringify(remote.data)).digest('hex');
-    if (!force && currentSha && dataHash === currentSha) {
+    if (remote.gitSha) currentGitSha = remote.gitSha;
+    if (currentDataHash && dataHash === currentDataHash) {
       return; // Already up to date
     }
 
-    currentSha = dataHash;
+    currentDataHash = dataHash;
     populateTables(remote.data);
     saveToDisk();
     console.log(`🔄 Refreshed database state from GitHub! (${remote.data.users.length} members loaded)`);
@@ -144,32 +175,12 @@ async function refreshFromGitHub(force = false) {
 
 async function syncToGitHub() {
   if (!db) return;
-  try {
-    let sha = currentSha;
-    try {
-      const getRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_FILE}`, {
-        headers: {
-          'Authorization': `token ${GITHUB_TOKEN}`,
-          'User-Agent': 'MeraKameti-Sync',
-          'Accept': 'application/vnd.github.v3+json'
-        }
-      });
-      if (getRes.ok) {
-        const meta = await getRes.json();
-        sha = meta.sha;
-        // Merge remote changes if remote has updates we don't have
-        if (meta.content && meta.sha !== currentSha) {
-          try {
-            const remoteStr = Buffer.from(meta.content, 'base64').toString('utf8');
-            const remoteData = JSON.parse(remoteStr);
-            if (remoteData && Array.isArray(remoteData.users)) {
-              populateTables(remoteData);
-            }
-          } catch(e) {}
-        }
-      }
-    } catch (e) {}
+  if (syncTimer) {
+    clearTimeout(syncTimer);
+    syncTimer = null;
+  }
 
+  try {
     const payload = dumpDatabaseToJSON();
     const jsonStr = JSON.stringify(payload, null, 2);
     const base64Content = Buffer.from(jsonStr).toString('base64');
@@ -180,13 +191,90 @@ async function syncToGitHub() {
       }
     } catch (e) {}
 
+    const attemptPush = async () => {
+      let sha = currentGitSha;
+      try {
+        const getRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_FILE}`, {
+          headers: {
+            'Authorization': `token ${GITHUB_TOKEN}`,
+            'User-Agent': 'MeraKameti-Sync',
+            'Accept': 'application/vnd.github.v3+json'
+          }
+        });
+        if (getRes.ok) {
+          const meta = await getRes.json();
+          sha = meta.sha;
+        }
+      } catch (e) {}
+
+      const putBody = {
+        message: `data: auto-sync committee updates (${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })})`,
+        content: base64Content
+      };
+      if (sha) putBody.sha = sha;
+
+      return fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_FILE}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `token ${GITHUB_TOKEN}`,
+          'User-Agent': 'MeraKameti-Sync',
+          'Content-Type': 'application/json',
+          'Accept': 'application/vnd.github.v3+json'
+        },
+        body: JSON.stringify(putBody)
+      });
+    };
+
+    let putRes = await attemptPush();
+    // Retry once if SHA conflicted with another concurrent commit
+    if (putRes.status === 409) {
+      console.warn('⚠️ GitHub SHA conflict (409), retrying with fresh SHA...');
+      currentGitSha = null;
+      putRes = await attemptPush();
+    }
+
+    if (putRes.ok) {
+      const result = await putRes.json();
+      currentGitSha = result.content ? result.content.sha : null;
+      currentDataHash = require('crypto').createHash('md5').update(JSON.stringify(payload)).digest('hex');
+      lastRefreshTime = Date.now();
+      isDirty = false;
+      console.log(`☁️ Database persisted to GitHub! SHA: ${currentGitSha ? currentGitSha.substring(0, 7) : 'ok'}`);
+    } else {
+      const errText = await putRes.text().catch(() => '');
+      console.warn('⚠️ GitHub commit returned status:', putRes.status, errText);
+    }
+  } catch (err) {
+    console.error('❌ syncToGitHub failed:', err.message);
+  }
+}
+
+async function uploadFileToGitHub(filename, buffer) {
+  if (!filename || !buffer) return false;
+  try {
+    const filePath = `backend/uploads/${filename}`;
+    let sha = null;
+    try {
+      const getRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${filePath}`, {
+        headers: {
+          'Authorization': `token ${GITHUB_TOKEN}`,
+          'User-Agent': 'MeraKameti-Sync',
+          'Accept': 'application/vnd.github.v3+json'
+        }
+      });
+      if (getRes.ok) {
+        const meta = await getRes.json();
+        sha = meta.sha;
+      }
+    } catch (e) {}
+
     const putBody = {
-      message: `data: auto-sync committee updates (${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })})`,
-      content: base64Content
+      message: `upload: ${filename}`,
+      content: buffer.toString('base64')
     };
     if (sha) putBody.sha = sha;
 
-    const putRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_FILE}`, {
+    const putRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${filePath}`, {
       method: 'PUT',
       headers: {
         'Authorization': `token ${GITHUB_TOKEN}`,
@@ -198,15 +286,15 @@ async function syncToGitHub() {
     });
 
     if (putRes.ok) {
-      const result = await putRes.json();
-      currentSha = result.content ? result.content.sha : (sha || null);
-      lastRefreshTime = Date.now();
-      console.log(`☁️ Database persisted to GitHub! SHA: ${currentSha ? currentSha.substring(0, 7) : 'ok'}`);
+      console.log(`🖼️ Uploaded ${filename} permanently to GitHub!`);
+      return true;
     } else {
-      console.warn('⚠️ GitHub commit returned status:', putRes.status);
+      console.warn(`⚠️ GitHub image upload failed (${putRes.status}) for ${filename}`);
+      return false;
     }
   } catch (err) {
-    console.error('❌ syncToGitHub failed:', err.message);
+    console.error('❌ uploadFileToGitHub error:', err.message);
+    return false;
   }
 }
 
@@ -331,133 +419,149 @@ function createSchema() {
 function populateTables(data) {
   if (!data) return;
 
-  if (Array.isArray(data.users)) {
-    for (const u of data.users) {
-      wrapper.prepare(`
-        INSERT OR REPLACE INTO users (id, name, phone, email, password, role, status, created_at, profile_photo, security_hint, custom_credit, custom_debit, custom_late_fine, custom_late_fine_due)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)._runRaw([
-        u.id,
-        u.name,
-        u.phone,
-        u.email || null,
-        u.password,
-        u.role || 'member',
-        u.status || 'active',
-        u.created_at || new Date().toISOString(),
-        u.profile_photo || null,
-        u.security_hint || null,
-        u.custom_credit ?? null,
-        u.custom_debit ?? null,
-        u.custom_late_fine ?? null,
-        u.custom_late_fine_due ?? null
-      ]);
-    }
-  }
+  db.exec('BEGIN TRANSACTION;');
+  try {
+    if (Array.isArray(data.notifications)) db.exec('DELETE FROM notifications;');
+    if (Array.isArray(data.payout_requests)) db.exec('DELETE FROM payout_requests;');
+    if (Array.isArray(data.late_fines)) db.exec('DELETE FROM late_fines;');
+    if (Array.isArray(data.payments)) db.exec('DELETE FROM payments;');
+    if (Array.isArray(data.committee_rounds)) db.exec('DELETE FROM committee_rounds;');
+    if (Array.isArray(data.settings)) db.exec('DELETE FROM settings;');
+    if (Array.isArray(data.users)) db.exec('DELETE FROM users;');
 
-  if (Array.isArray(data.payments)) {
-    for (const p of data.payments) {
-      wrapper.prepare(`
-        INSERT OR REPLACE INTO payments (id, user_id, amount, late_fine, repayment_amount, screenshot_path, reference_no, note, month, year, status, admin_note, submitted_at, reviewed_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)._runRaw([
-        p.id,
-        p.user_id,
-        p.amount,
-        p.late_fine || 0,
-        p.repayment_amount || 0,
-        p.screenshot_path || null,
-        p.reference_no || null,
-        p.note || null,
-        p.month,
-        p.year,
-        p.status || 'pending',
-        p.admin_note || null,
-        p.submitted_at || new Date().toISOString(),
-        p.reviewed_at || null
-      ]);
+    if (Array.isArray(data.users)) {
+      for (const u of data.users) {
+        wrapper.prepare(`
+          INSERT OR REPLACE INTO users (id, name, phone, email, password, role, status, created_at, profile_photo, security_hint, custom_credit, custom_debit, custom_late_fine, custom_late_fine_due)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `)._runRaw([
+          u.id,
+          u.name,
+          u.phone,
+          u.email || null,
+          u.password,
+          u.role || 'member',
+          u.status || 'active',
+          u.created_at || new Date().toISOString(),
+          u.profile_photo || null,
+          u.security_hint || null,
+          u.custom_credit ?? null,
+          u.custom_debit ?? null,
+          u.custom_late_fine ?? null,
+          u.custom_late_fine_due ?? null
+        ]);
+      }
     }
-  }
 
-  if (Array.isArray(data.committee_rounds)) {
-    for (const r of data.committee_rounds) {
-      wrapper.prepare(`
-        INSERT OR REPLACE INTO committee_rounds (id, month, year, winner_user_id, total_collected, payout_amount, notes, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      `)._runRaw([
-        r.id,
-        r.month,
-        r.year,
-        r.winner_user_id || null,
-        r.total_collected || 0,
-        r.payout_amount || 0,
-        r.notes || null,
-        r.created_at || new Date().toISOString()
-      ]);
+    if (Array.isArray(data.payments)) {
+      for (const p of data.payments) {
+        wrapper.prepare(`
+          INSERT OR REPLACE INTO payments (id, user_id, amount, late_fine, repayment_amount, screenshot_path, reference_no, note, month, year, status, admin_note, submitted_at, reviewed_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `)._runRaw([
+          p.id,
+          p.user_id,
+          p.amount,
+          p.late_fine || 0,
+          p.repayment_amount || 0,
+          p.screenshot_path || null,
+          p.reference_no || null,
+          p.note || null,
+          p.month,
+          p.year,
+          p.status || 'pending',
+          p.admin_note || null,
+          p.submitted_at || new Date().toISOString(),
+          p.reviewed_at || null
+        ]);
+      }
     }
-  }
 
-  if (Array.isArray(data.settings)) {
-    for (const s of data.settings) {
-      wrapper.prepare(`
-        INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)
-      `)._runRaw([s.key, s.value]);
+    if (Array.isArray(data.committee_rounds)) {
+      for (const r of data.committee_rounds) {
+        wrapper.prepare(`
+          INSERT OR REPLACE INTO committee_rounds (id, month, year, winner_user_id, total_collected, payout_amount, notes, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        `)._runRaw([
+          r.id,
+          r.month,
+          r.year,
+          r.winner_user_id || null,
+          r.total_collected || 0,
+          r.payout_amount || 0,
+          r.notes || null,
+          r.created_at || new Date().toISOString()
+        ]);
+      }
     }
-  }
 
-  if (Array.isArray(data.late_fines)) {
-    for (const f of data.late_fines) {
-      wrapper.prepare(`
-        INSERT OR REPLACE INTO late_fines (id, user_id, amount, month, year, reason, status, payment_id, created_at, paid_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)._runRaw([
-        f.id,
-        f.user_id,
-        f.amount,
-        f.month,
-        f.year,
-        f.reason || null,
-        f.status || 'unpaid',
-        f.payment_id || null,
-        f.created_at || new Date().toISOString(),
-        f.paid_at || null
-      ]);
+    if (Array.isArray(data.settings)) {
+      for (const s of data.settings) {
+        wrapper.prepare(`
+          INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)
+        `)._runRaw([s.key, s.value]);
+      }
     }
-  }
 
-  if (Array.isArray(data.payout_requests)) {
-    for (const pr of data.payout_requests) {
-      wrapper.prepare(`
-        INSERT OR REPLACE INTO payout_requests (id, user_id, month, year, requested_amount, reason, status, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      `)._runRaw([
-        pr.id,
-        pr.user_id,
-        pr.month,
-        pr.year,
-        pr.requested_amount,
-        pr.reason || null,
-        pr.status || 'pending',
-        pr.created_at || new Date().toISOString()
-      ]);
+    if (Array.isArray(data.late_fines)) {
+      for (const f of data.late_fines) {
+        wrapper.prepare(`
+          INSERT OR REPLACE INTO late_fines (id, user_id, amount, month, year, reason, status, payment_id, created_at, paid_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `)._runRaw([
+          f.id,
+          f.user_id,
+          f.amount,
+          f.month,
+          f.year,
+          f.reason || null,
+          f.status || 'unpaid',
+          f.payment_id || null,
+          f.created_at || new Date().toISOString(),
+          f.paid_at || null
+        ]);
+      }
     }
-  }
 
-  if (Array.isArray(data.notifications)) {
-    for (const n of data.notifications) {
-      wrapper.prepare(`
-        INSERT OR REPLACE INTO notifications (id, user_id, title, message, type, is_read, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-      `)._runRaw([
-        n.id,
-        n.user_id,
-        n.title,
-        n.message,
-        n.type || 'info',
-        n.is_read || 0,
-        n.created_at || new Date().toISOString()
-      ]);
+    if (Array.isArray(data.payout_requests)) {
+      for (const pr of data.payout_requests) {
+        wrapper.prepare(`
+          INSERT OR REPLACE INTO payout_requests (id, user_id, month, year, requested_amount, reason, status, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        `)._runRaw([
+          pr.id,
+          pr.user_id,
+          pr.month,
+          pr.year,
+          pr.requested_amount,
+          pr.reason || null,
+          pr.status || 'pending',
+          pr.created_at || new Date().toISOString()
+        ]);
+      }
     }
+
+    if (Array.isArray(data.notifications)) {
+      for (const n of data.notifications) {
+        wrapper.prepare(`
+          INSERT OR REPLACE INTO notifications (id, user_id, title, message, type, is_read, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?)
+        `)._runRaw([
+          n.id,
+          n.user_id,
+          n.title,
+          n.message,
+          n.type || 'info',
+          n.is_read || 0,
+          n.created_at || new Date().toISOString()
+        ]);
+      }
+    }
+
+    db.exec('COMMIT;');
+  } catch (err) {
+    try { db.exec('ROLLBACK;'); } catch (e) {}
+    console.error('populateTables error:', err);
   }
 }
 
@@ -469,7 +573,8 @@ async function populateFromLiveData() {
     const remote = await fetchFromGitHub();
     if (remote && remote.data && Array.isArray(remote.data.users) && remote.data.users.length > 0) {
       loadedData = remote.data;
-      currentSha = require('crypto').createHash('md5').update(JSON.stringify(loadedData)).digest('hex');
+      currentDataHash = require('crypto').createHash('md5').update(JSON.stringify(loadedData)).digest('hex');
+      if (remote.gitSha) currentGitSha = remote.gitSha;
       lastRefreshTime = Date.now();
       console.log(`🌐 Loaded latest live data directly from GitHub (${loadedData.users.length} members loaded)`);
     }
@@ -487,6 +592,7 @@ async function populateFromLiveData() {
 
   if (loadedData) {
     populateTables(loadedData);
+    isDirty = false;
   }
 }
 
@@ -543,6 +649,7 @@ async function ensureReady() {
 const wrapper = {
   ensureReady,
   syncToGitHub,
+  uploadFileToGitHub,
   refreshFromGitHub,
   saveToDisk,
   get hasToken() {
@@ -550,6 +657,9 @@ const wrapper = {
   },
   get isReady() {
     return isReady;
+  },
+  get isDirty() {
+    return isDirty;
   },
   prepare: (sql) => {
     return {

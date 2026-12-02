@@ -184,7 +184,7 @@ export default function AdminSettings() {
       })
 
       // Update auth context with new token, name, and phone
-      login(res.data.token, res.data.role, res.data.name)
+      login(res.data.token, res.data.role, res.data.name, res.data.profile_photo)
 
       toast.success('Admin लॉगिन विवरण (नंबर/पासवर्ड) सफलतापूर्वक बदल गया! ✅')
       setProfileForm(prev => ({

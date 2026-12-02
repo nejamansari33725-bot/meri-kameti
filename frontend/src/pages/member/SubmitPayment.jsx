@@ -2,11 +2,14 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api, { getImageUrl } from '../../api/axios'
+import { useAuth } from '../../context/AuthContext'
 
 const MONTH_NAMES = ['', 'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December']
 
 export default function SubmitPayment() {
+  const { user } = useAuth()
+  const isAdmin = user?.role === 'admin'
   const now = new Date()
   const [form, setForm] = useState({
     installment_amount: '',
@@ -89,7 +92,7 @@ export default function SubmitPayment() {
   let daysRemaining = 0
   let isKishtLockedBy15Days = false
 
-  if (lastInstallmentPayment?.submitted_at) {
+  if (!isAdmin && lastInstallmentPayment?.submitted_at) {
     const lastDate = new Date(lastInstallmentPayment.submitted_at)
     const nowTime = new Date()
     const diffMs = nowTime.getTime() - lastDate.getTime()

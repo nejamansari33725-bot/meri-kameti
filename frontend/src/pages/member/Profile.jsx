@@ -294,27 +294,29 @@ export default function Profile() {
               </p>
             </div>
 
-            {/* Password Reset Security Hint (Secret Answer) */}
-            <div className="p-3.5 bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border border-amber-300 space-y-2 shadow-sm">
-              <div className="flex items-center justify-between">
-                <label className="block text-xs font-black text-amber-950 flex items-center gap-1.5 uppercase">
-                  <span>🛡️</span> पासवर्ड रीसेट सुरक्षा हिंट / Security Hint (Secret Key)
-                </label>
-                <span className="text-[10px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full border border-amber-400">
-                  पासवर्ड रिकवरी हेतु
-                </span>
+            {/* Password Reset Security Hint (Admin Only) */}
+            {user?.role === 'admin' && (
+              <div className="p-3.5 bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border border-amber-300 space-y-2 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-black text-amber-950 flex items-center gap-1.5 uppercase">
+                    <span>🛡️</span> पासवर्ड रीसेट सुरक्षा हिंट / Security Hint (Secret Key)
+                  </label>
+                  <span className="text-[10px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full border border-amber-400">
+                    पासवर्ड रिकवरी हेतु
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  className="input font-semibold bg-white border-amber-300 focus:border-amber-500 text-slate-900 text-sm shadow-inner"
+                  placeholder="उदा. आपका गुप्त कोड, पसंदीदा शब्द या शहर (e.g. Ansari, Patna, 1234)"
+                  value={formData.security_hint || ''}
+                  onChange={e => setFormData({ ...formData, security_hint: e.target.value })}
+                />
+                <p className="text-[11px] text-amber-800 leading-relaxed">
+                  💡 <strong>जरूरी:</strong> जब आप पासवर्ड भूल जाएंगे और रीसेट करेंगे, तब आपसे यही गुप्त हिंट पूछा जाएगा। इसे याद रखें!
+                </p>
               </div>
-              <input
-                type="text"
-                className="input font-semibold bg-white border-amber-300 focus:border-amber-500 text-slate-900 text-sm shadow-inner"
-                placeholder="उदा. आपका गुप्त कोड, पसंदीदा शब्द या शहर (e.g. Ansari, Patna, 1234)"
-                value={formData.security_hint || ''}
-                onChange={e => setFormData({ ...formData, security_hint: e.target.value })}
-              />
-              <p className="text-[11px] text-amber-800 leading-relaxed">
-                💡 <strong>जरूरी:</strong> जब आप पासवर्ड भूल जाएंगे और रीसेट करेंगे, तब आपसे यही गुप्त हिंट पूछा जाएगा। इसे याद रखें!
-              </p>
-            </div>
+            )}
 
             {/* Photo Selection Preview Note */}
             {photoFile && (
