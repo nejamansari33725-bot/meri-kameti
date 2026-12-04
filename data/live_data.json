@@ -4,12 +4,12 @@
       "id": 2,
       "name": "MD NEJAM ANSARI",
       "phone": "8434776690",
-      "email": null,
+      "email": "",
       "password": "$2a$10$Ka/wVRqs0pZNMYg0hJJTO.VQ.jHyWm0lu.Rxed5cTnVD/8s9lNaYG",
       "role": "admin",
       "status": "active",
       "profile_photo": "/uploads/avatar_1793379145403.jpg",
-      "security_hint": "Ansari",
+      "security_hint": "Amna",
       "custom_credit": 1000,
       "custom_debit": 0,
       "custom_late_fine": 0,
@@ -907,5 +907,5 @@
       "created_at": "2026-11-15 08:12:30"
     }
   ],
-  "exported_at": "2026-12-02T05:57:51.449Z"
+  "exported_at": "2026-12-04T06:55:08.962Z"
 }
