@@ -58,7 +58,7 @@
       "status": "active",
       "profile_photo": null,
       "security_hint": null,
-      "custom_credit": 500,
+      "custom_credit": 1000,
       "custom_debit": 0,
       "custom_late_fine": 0,
       "custom_late_fine_due": 0,
@@ -717,10 +717,10 @@
       "note": null,
       "month": 12,
       "year": 2026,
-      "status": "pending",
+      "status": "approved",
       "admin_note": null,
       "submitted_at": "2026-12-04 10:42:44",
-      "reviewed_at": null
+      "reviewed_at": "2026-12-04 10:44:29"
     }
   ],
   "committee_rounds": [
@@ -946,7 +946,16 @@
       "type": "payment_approved",
       "is_read": 0,
       "created_at": "2026-12-04 09:53:10"
+    },
+    {
+      "id": 19,
+      "user_id": 6,
+      "title": "✅ पेमेंट स्वीकृत (Payment Approved) - 12/2026",
+      "message": "आपकी ₹500 की पेमेंट एडमिन द्वारा स्वीकृत कर दी गई है।",
+      "type": "payment_approved",
+      "is_read": 0,
+      "created_at": "2026-12-04 10:44:29"
     }
   ],
-  "exported_at": "2026-12-04T10:42:44.865Z"
+  "exported_at": "2026-12-04T10:44:29.052Z"
 }
