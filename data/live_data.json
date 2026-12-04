@@ -701,10 +701,10 @@
       "note": null,
       "month": 12,
       "year": 2026,
-      "status": "pending",
+      "status": "approved",
       "admin_note": null,
       "submitted_at": "2026-12-04 09:52:32",
-      "reviewed_at": null
+      "reviewed_at": "2026-12-04 09:53:10"
     }
   ],
   "committee_rounds": [
@@ -921,7 +921,16 @@
       "type": "payment_approved",
       "is_read": 0,
       "created_at": "2026-11-15 08:12:30"
+    },
+    {
+      "id": 18,
+      "user_id": 21,
+      "title": "✅ पेमेंट स्वीकृत (Payment Approved) - 12/2026",
+      "message": "आपकी ₹500 की पेमेंट एडमिन द्वारा स्वीकृत कर दी गई है।",
+      "type": "payment_approved",
+      "is_read": 0,
+      "created_at": "2026-12-04 09:53:10"
     }
   ],
-  "exported_at": "2026-12-04T09:53:03.580Z"
+  "exported_at": "2026-12-04T09:53:10.232Z"
 }
