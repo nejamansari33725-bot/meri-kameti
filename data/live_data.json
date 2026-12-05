@@ -359,7 +359,7 @@
       "email": null,
       "password": "$2a$10$rAiheHevu.WP4z8LTSLrwu2V6P/K5aLn25zvRFlX8sNqxpmndCiUK",
       "role": "member",
-      "status": "pending",
+      "status": "active",
       "profile_photo": null,
       "security_hint": null,
       "custom_credit": null,
@@ -973,5 +973,5 @@
       "created_at": "2026-12-04 10:44:29"
     }
   ],
-  "exported_at": "2026-12-05T16:25:15.606Z"
+  "exported_at": "2026-12-05T16:26:03.905Z"
 }
