@@ -718,8 +718,10 @@ const wrapper = {
             }
           } catch (e) {}
 
-          saveToDisk();
-          scheduleGitHubSync();
+          if (changes > 0) {
+            saveToDisk();
+            scheduleGitHubSync();
+          }
 
           return { changes, lastInsertRowid };
         } finally {

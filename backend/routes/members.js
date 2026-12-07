@@ -127,7 +127,7 @@ router.get('/ledger', authMiddleware, (req, res) => {
 });
 
 // Member-specific detailed statement / passbook
-router.get('/:id/statement', authMiddleware, (req, res) => {
+router.get('/:id/statement', authMiddleware, async (req, res) => {
   const memberId = parseInt(req.params.id);
   if (req.user.role !== 'admin' && req.user.id !== memberId) {
     return res.status(403).json({ error: 'Sirf apna statement dekh sakte hain.' });
@@ -183,7 +183,13 @@ router.get('/:id/statement', authMiddleware, (req, res) => {
   // If member has no unpaid late fine, clear any stale late_fine alerts
   if (totalLateFineDue === 0) {
     try {
-      db.prepare("DELETE FROM notifications WHERE user_id = ? AND type = 'late_fine'").run(memberId);
+      const stale = db.prepare("SELECT COUNT(*) as cnt FROM notifications WHERE user_id = ? AND type = 'late_fine'").get(memberId);
+      if (stale && stale.cnt > 0) {
+        const del = db.prepare("DELETE FROM notifications WHERE user_id = ? AND type = 'late_fine'").run(memberId);
+        if (del.changes > 0) {
+          await db.syncToGitHub();
+        }
+      }
     } catch (e) {}
   }
 
