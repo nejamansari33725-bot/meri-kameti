@@ -4,6 +4,7 @@ const db = require('../database');
 const { authMiddleware, adminOnly } = require('../middleware/auth');
 const { notifyWhatsApp } = require('../utils/whatsapp');
 const { createImageUpload, persistUploadedFile } = require('../utils/uploadHelper');
+const { notifyAdmins } = require('../utils/notifyHelper');
 
 // Apply approved payment amounts to a member's custom ledger baseline if set
 function applyApprovedPaymentToCustomLedger(userId, installment, repayment, fine) {
@@ -176,16 +177,22 @@ router.post('/', authMiddleware, upload.single('screenshot'), async (req, res) =
     applyApprovedPaymentToCustomLedger(req.user.id, installment, repayment, fine);
   }
 
-  // Notify admin via WhatsApp if submitted by a member
+  // Notify admin via WhatsApp & in-app bell if submitted by a member
   if (req.user.role !== 'admin') {
+    const total = installment + repayment + fine;
     const admin = db.prepare("SELECT phone FROM users WHERE role = 'admin' LIMIT 1").get();
     if (admin) {
       const kishtMsg = installment > 0 ? `\nKisht: Rs. ${installment}` : '';
       const repMsg = repayment > 0 ? `\nUthaya Paisa Wapsi: Rs. ${repayment}` : '';
       const fineMsg = fine > 0 ? `\nLate Fine: Rs. ${fine}` : '';
-      const total = installment + repayment + fine;
       notifyWhatsApp(admin.phone, `💰 Naya payment submit hua!\nMember: ${req.user.name}${kishtMsg}${repMsg}${fineMsg}\nTotal: Rs. ${total}\nMonth: ${month}/${year}\nRef: ${reference_no || 'N/A'}`);
     }
+    notifyAdmins(
+      db,
+      `💰 नया पेमेंट अप्रूवल - ₹${total}`,
+      `${req.user.name} ने ${month}/${year} के लिए ₹${total} की पेमेंट सबमिट की है। कृपया चेक करके अप्रूव करें।`,
+      'payment_pending'
+    );
   }
 
   res.json({ 

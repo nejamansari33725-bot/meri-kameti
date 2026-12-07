@@ -4,6 +4,7 @@ const db = require('../database');
 const { authMiddleware, adminOnly } = require('../middleware/auth');
 const { notifyWhatsApp } = require('../utils/whatsapp');
 const { getMembersWithLedger, calculateOverallTotals } = require('../utils/ledger');
+const { createNotification } = require('../utils/notifyHelper');
 const bcrypt = require('bcryptjs');
 
 const MONTH_NAMES = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -33,8 +34,15 @@ router.put('/:id/approve-registration', authMiddleware, adminOnly, (req, res) =>
 
   db.prepare("UPDATE users SET status = 'active' WHERE id = ?").run(req.params.id);
 
-  // Notify member via WhatsApp placeholder
+  // Notify member via WhatsApp & in-app bell
   notifyWhatsApp(user.phone, `🎉 Mubarak ho ${user.name}!\nAapka Mera Kameti account Admin dwara approve kar diya gaya hai. Ab aap login kar sakte hain!\n- Mera Kameti`);
+  createNotification(
+    db,
+    user.id,
+    '🎉 अकाउंट अप्रूव हो गया!',
+    `स्वागत है ${user.name}! एडमिन द्वारा आपका Mera Kameti अकाउंट स्वीकृत कर दिया गया है।`,
+    'account_approved'
+  );
 
   res.json({ message: `${user.name} ka account approve ho gaya! Ab yeh login kar sakte hain. ✅` });
 });
@@ -234,6 +242,14 @@ router.put('/:id/ledger-adjustment', authMiddleware, adminOnly, async (req, res)
       db.prepare("DELETE FROM notifications WHERE user_id = ? AND type = 'late_fine'").run(memberId);
     } catch(e) {}
   }
+
+  createNotification(
+    db,
+    memberId,
+    'ℹ️ खाता हिसाब अपडेट हुआ',
+    `एडमिन ने आपका खाता अपडेट किया (कुल जमा: ₹${creditVal ?? 0}, उठाया: ₹${debitVal ?? 0})${note ? ` — ${note}` : ''}`,
+    'ledger_update'
+  );
 
   // Explicit sync to GitHub so the changes are saved permanently
   try {

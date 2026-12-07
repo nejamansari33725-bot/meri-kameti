@@ -2,13 +2,13 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import api, { getImageUrl } from '../api/axios'
+import NotificationBell from './NotificationBell'
 
 export default function Navbar() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [pendingCount, setPendingCount] = useState(0)
-  const [unreadNotifs, setUnreadNotifs] = useState(0)
   const [whatsappLink, setWhatsappLink] = useState('https://chat.whatsapp.com/GRIBOkERb9E4nly5vDJKcG?s=cl&p=a&mlu=4&ilr=4&iam=2')
 
   const handleLogout = () => {
@@ -29,15 +29,11 @@ export default function Navbar() {
       api.get('/payments/pending').then(res => {
         setPendingCount(res.data?.data?.length || 0)
       }).catch(() => {})
-    } else if (user) {
-      api.get('/notifications').then(res => {
-        setUnreadNotifs(res.data?.unreadCount || 0)
-      }).catch(() => {})
     }
   }, [isAdmin, user, location.pathname])
 
   const memberLinks = [
-    { to: '/dashboard', label: '🏠 डैशबोर्ड / Dashboard', badge: unreadNotifs > 0 ? unreadNotifs : null },
+    { to: '/dashboard', label: '🏠 डैशबोर्ड / Dashboard' },
     { to: '/pay', label: '💰 पेमेंट करें / Pay' },
     { to: '/history', label: '📋 मेरी पेमेंट्स / My Payments' },
     { to: '/ledger', label: '📖 खाता बही / Khata' },
@@ -108,6 +104,9 @@ export default function Navbar() {
 
           {/* User Profile & Logout */}
           <div className="flex items-center gap-2 sm:gap-2.5">
+            {/* In-App Notification Bell */}
+            <NotificationBell isAdmin={isAdmin} />
+
             {/* WhatsApp Group Link Button */}
             <a
               href={whatsappLink}

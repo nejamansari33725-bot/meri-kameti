@@ -4,6 +4,10 @@ const db = require('../database');
 const { authMiddleware, adminOnly } = require('../middleware/auth');
 const { notifyWhatsApp } = require('../utils/whatsapp');
 const { getMembersWithLedger, calculateOverallTotals } = require('../utils/ledger');
+const { createNotification, notifyAdmins } = require('../utils/notifyHelper');
+
+const MONTH_NAMES = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 // Get all committee rounds
 router.get('/rounds', authMiddleware, (req, res) => {
@@ -136,6 +140,22 @@ router.post('/rounds', authMiddleware, adminOnly, (req, res) => {
 
   const winner = db.prepare('SELECT name, phone FROM users WHERE id = ?').get(parseInt(winner_user_id));
 
+  // Notify all active members about the committee winner
+  const mName = MONTH_NAMES[parseInt(month)] || month;
+  const activeUsers = db.prepare("SELECT id FROM users WHERE status = 'active'").all();
+  for (const u of activeUsers) {
+    const isWin = u.id === parseInt(winner_user_id);
+    createNotification(
+      db,
+      u.id,
+      isWin ? `🏆 बधाई हो! आप ${mName} ${year} के विनर बने!` : `🏆 कमिटी विनर घोषित - ${mName} ${year}`,
+      isWin
+        ? `आपको ${mName} ${year} की कमिटी (₹${actualPayout}) का विनर चुना गया है।`
+        : `${winner?.name} को ${mName} ${year} की कमिटी (₹${actualPayout}) का विनर चुना गया है।`,
+      'winner_announced'
+    );
+  }
+
   res.json({ message: `${winner?.name} ko winner set kar diya gaya! (Rs. ${actualPayout})` });
 });
 
@@ -183,11 +203,17 @@ router.post('/apply-payout', authMiddleware, (req, res) => {
     VALUES (?, ?, ?, ?, ?)
   `).run(req.user.id, parseInt(month), parseInt(year), amt, reason || null);
 
-  // Notify admin
+  // Notify admin (WhatsApp + in-app bell)
   const admin = db.prepare("SELECT phone FROM users WHERE role = 'admin' LIMIT 1").get();
   if (admin) {
     notifyWhatsApp(admin.phone, `🙋‍♂️ Naya Committee Payout Application!\nMember: ${req.user.name} (${req.user.phone})\nMaangi gayi Rakam: Rs. ${amt}\nMonth: ${month}/${year}\nReason: ${reason || 'Zaroorat'}`);
   }
+  notifyAdmins(
+    db,
+    `🙋‍♂️ कमिटी लेने का नया आवेदन (₹${amt})`,
+    `${req.user.name} ने ${month}/${year} की कमिटी के लिए ₹${amt} की अर्जी भेजी है।`,
+    'payout_request'
+  );
 
   res.json({ message: 'Aapka aavedan safaltapoorvak bhej diya gaya hai! Admin winner chunenge tab faisla hoga. ✅' });
 });

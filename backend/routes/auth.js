@@ -6,6 +6,7 @@ const db = require('../database');
 const { authMiddleware } = require('../middleware/auth');
 const { notifyWhatsApp } = require('../utils/whatsapp');
 const { createImageUpload, persistUploadedFile } = require('../utils/uploadHelper');
+const { notifyAdmins } = require('../utils/notifyHelper');
 
 function normalizePhone(raw) {
   const trimmed = String(raw || '').trim();
@@ -36,11 +37,17 @@ router.post('/register', (req, res) => {
     'INSERT INTO users (name, phone, password, email, role, status) VALUES (?, ?, ?, ?, ?, ?)'
   ).run(name.trim(), cleanPhone, hashedPassword, email ? email.trim() : null, 'member', 'pending');
 
-  // Notify admin on WhatsApp about new registration
+  // Notify admin on WhatsApp & in-app bell about new registration
   const admin = db.prepare("SELECT phone FROM users WHERE role = 'admin' LIMIT 1").get();
   if (admin && admin.phone) {
     notifyWhatsApp(admin.phone, `🔔 *Naya Member Registration!*\nNaam: ${name.trim()}\nPhone: ${cleanPhone}\nStatus: Pending Approval`);
   }
+  notifyAdmins(
+    db,
+    `👤 नया सदस्य पंजीकरण (${name.trim()})`,
+    `${name.trim()} (${cleanPhone}) ने नया अकाउंट बनाया है। कृपया डैशबोर्ड से अप्रूव या रिजेक्ट करें।`,
+    'member_registration'
+  );
 
   res.status(201).json({ 
     message: 'Registration safal raha! Admin approval ke baad aap login kar sakenge.',
