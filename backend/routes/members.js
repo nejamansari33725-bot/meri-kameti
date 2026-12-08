@@ -4,7 +4,7 @@ const db = require('../database');
 const { authMiddleware, adminOnly } = require('../middleware/auth');
 const { notifyWhatsApp } = require('../utils/whatsapp');
 const { getMembersWithLedger, calculateOverallTotals } = require('../utils/ledger');
-const { createNotification } = require('../utils/notifyHelper');
+const { createNotification, notifyAllMembers } = require('../utils/notifyHelper');
 const bcrypt = require('bcryptjs');
 
 const MONTH_NAMES = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -351,19 +351,22 @@ router.post('/:id/late-fine', authMiddleware, adminOnly, (req, res) => {
   db.prepare('UPDATE users SET custom_late_fine_due = ? WHERE id = ?')
     .run(totalDue, memberId);
 
-  // Insert in-app notification for the member
-  try {
-    db.prepare(`
-      INSERT INTO notifications (user_id, title, message, type)
-      VALUES (?, ?, ?, 'late_fine')
-    `).run(
-      memberId,
-      `⚡ लेट फाइन बकाया सूचना (Late Fine Due) - ${MONTH_NAMES[m]} ${y}`,
-      `एडमिन द्वारा आपके खाते में ₹${fineAmount} का लेट फाइन लगाया गया है (${MONTH_NAMES[m]} ${y})। कुल लेट फाइन बकाया: ₹${totalDue}। कारण: ${reason || 'समय पर किश्त जमा न करने पर'}। कृपया Pay पेज पर जाकर इसे जमा करें।`
-    );
-  } catch (err) {
-    console.error('Notification error:', err);
-  }
+  // Insert in-app notification for the fined member and broadcast notice to all other active members
+  const reasonText = reason || 'समय पर किश्त जमा न करने पर';
+  createNotification(
+    db,
+    memberId,
+    `⚡ लेट फाइन बकाया सूचना (Late Fine Due) - ${MONTH_NAMES[m]} ${y}`,
+    `एडमिन द्वारा आपके खाते में ₹${fineAmount} का लेट फाइन लगाया गया है (${MONTH_NAMES[m]} ${y})। कुल लेट फाइन बकाया: ₹${totalDue}। कारण: ${reasonText}। कृपया Pay पेज पर जाकर इसे जमा करें।`,
+    'late_fine'
+  );
+  notifyAllMembers(
+    db,
+    `⚠️ लेट फाइन सूचना - ${member.name}`,
+    `एडमिन द्वारा ${member.name} पर ₹${fineAmount} का लेट फाइन लगाया गया है (${MONTH_NAMES[m]} ${y})। कारण: ${reasonText}।`,
+    'late_fine_notice',
+    memberId
+  );
 
   // Notify member via WhatsApp placeholder
   if (member.phone) {

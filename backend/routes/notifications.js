@@ -1,7 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../database');
-const { authMiddleware } = require('../middleware/auth');
+const { authMiddleware, adminOnly } = require('../middleware/auth');
+const { notifyAllMembers } = require('../utils/notifyHelper');
 
 // Get current user's notifications
 router.get('/', authMiddleware, (req, res) => {
@@ -47,6 +48,26 @@ router.put('/read-all', authMiddleware, (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
+});
+
+// Broadcast notification from Admin to all active members
+router.post('/broadcast', authMiddleware, adminOnly, (req, res) => {
+  const { title, message } = req.body;
+  if (!title || !title.trim() || !message || !message.trim()) {
+    return res.status(400).json({ error: 'सूचना का शीर्षक (Title) और संदेश (Message) दोनों लिखना जरूरी है।' });
+  }
+
+  const sentCount = notifyAllMembers(
+    db,
+    `📢 ${title.trim()}`,
+    message.trim(),
+    'admin_broadcast'
+  );
+
+  res.json({
+    message: `सभी ${sentCount} सक्रिय सदस्यों को नोटिफिकेशन भेज दिया गया! 🔔✅`,
+    sentCount
+  });
 });
 
 module.exports = router;

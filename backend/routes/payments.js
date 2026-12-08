@@ -4,7 +4,7 @@ const db = require('../database');
 const { authMiddleware, adminOnly } = require('../middleware/auth');
 const { notifyWhatsApp } = require('../utils/whatsapp');
 const { createImageUpload, persistUploadedFile } = require('../utils/uploadHelper');
-const { notifyAdmins } = require('../utils/notifyHelper');
+const { notifyAdmins, createNotification, notifyAllMembers } = require('../utils/notifyHelper');
 
 // Apply approved payment amounts to a member's custom ledger baseline if set
 function applyApprovedPaymentToCustomLedger(userId, installment, repayment, fine) {
@@ -274,19 +274,23 @@ router.put('/:id/approve', authMiddleware, adminOnly, (req, res) => {
     notifyWhatsApp(member.phone, `✅ Aapka payment approve ho gaya!\nAmount: Rs. ${payment.amount}${fineMsg}\nMonth: ${payment.month}/${payment.year}\n${admin_note ? 'Note: ' + admin_note : ''}\n- Mera Kameti`);
   }
 
-  // Insert in-app notification
-  try {
-    const fineMsg = fine > 0 ? ` (+ ₹${fine} लेट फाइन)` : '';
-    const repMsg = payment.repayment_amount > 0 ? ` (+ ₹${payment.repayment_amount} उठाया वापसी)` : '';
-    db.prepare(`
-      INSERT INTO notifications (user_id, title, message, type)
-      VALUES (?, ?, ?, 'payment_approved')
-    `).run(
-      payment.user_id,
-      `✅ पेमेंट स्वीकृत (Payment Approved) - ${payment.month}/${payment.year}`,
-      `आपकी ₹${payment.amount}${fineMsg}${repMsg} की पेमेंट एडमिन द्वारा स्वीकृत कर दी गई है।`
-    );
-  } catch (err) {}
+  // Insert in-app notification for the member and broadcast to all other active members
+  const fineMsg = fine > 0 ? ` (+ ₹${fine} लेट फाइन)` : '';
+  const repMsg = payment.repayment_amount > 0 ? ` (+ ₹${payment.repayment_amount} उठाया वापसी)` : '';
+  createNotification(
+    db,
+    payment.user_id,
+    `✅ पेमेंट स्वीकृत (Payment Approved) - ${payment.month}/${payment.year}`,
+    `आपकी ₹${payment.amount}${fineMsg}${repMsg} की पेमेंट एडमिन द्वारा स्वीकृत कर दी गई है।`,
+    'payment_approved'
+  );
+  notifyAllMembers(
+    db,
+    `✅ पेमेंट स्वीकृत - ${member?.name || 'सदस्य'}`,
+    `${member?.name || 'सदस्य'} की ₹${payment.amount}${fineMsg}${repMsg} की पेमेंट (${payment.month}/${payment.year}) एडमिन द्वारा स्वीकृत हो गई है।`,
+    'payment_approved_broadcast',
+    payment.user_id
+  );
 
   res.json({ message: 'Payment approve ho gaya! ✅' });
 });

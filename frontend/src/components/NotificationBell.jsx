@@ -4,14 +4,17 @@ import api from '../api/axios'
 
 const TYPE_ICONS = {
   payment_approved: '✅',
+  payment_approved_broadcast: '✅',
   payment_rejected: '❌',
   payment_pending: '💰',
   member_registration: '👤',
   payout_request: '🙋‍♂️',
   winner_announced: '🏆',
   late_fine: '⚡',
+  late_fine_notice: '⚠️',
   account_approved: '🎉',
   ledger_update: 'ℹ️',
+  admin_broadcast: '📢',
   info: '🔔'
 }
 
@@ -23,6 +26,7 @@ function getTargetRoute(type, isAdmin) {
     return '/admin'
   }
   if (type === 'late_fine') return '/pay'
+  if (type === 'payment_approved_broadcast' || type === 'late_fine_notice') return '/ledger'
   if (type === 'payment_approved' || type === 'payment_rejected') return '/history'
   return '/dashboard'
 }
@@ -73,7 +77,11 @@ export default function NotificationBell({ isAdmin }) {
       }
     }
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    document.addEventListener('touchstart', handleClickOutside)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('touchstart', handleClickOutside)
+    }
   }, [])
 
   const handleToggle = () => {

@@ -4,7 +4,7 @@ const db = require('../database');
 const { authMiddleware, adminOnly } = require('../middleware/auth');
 const { notifyWhatsApp } = require('../utils/whatsapp');
 const { getMembersWithLedger, calculateOverallTotals } = require('../utils/ledger');
-const { createNotification, notifyAdmins } = require('../utils/notifyHelper');
+const { notifyAdmins, insertNotificationRaw, trimNotifications } = require('../utils/notifyHelper');
 
 const MONTH_NAMES = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -145,7 +145,7 @@ router.post('/rounds', authMiddleware, adminOnly, (req, res) => {
   const activeUsers = db.prepare("SELECT id FROM users WHERE status = 'active'").all();
   for (const u of activeUsers) {
     const isWin = u.id === parseInt(winner_user_id);
-    createNotification(
+    insertNotificationRaw(
       db,
       u.id,
       isWin ? `🏆 बधाई हो! आप ${mName} ${year} के विनर बने!` : `🏆 कमिटी विनर घोषित - ${mName} ${year}`,
@@ -155,6 +155,7 @@ router.post('/rounds', authMiddleware, adminOnly, (req, res) => {
       'winner_announced'
     );
   }
+  if (activeUsers.length > 0) trimNotifications(db);
 
   res.json({ message: `${winner?.name} ko winner set kar diya gaya! (Rs. ${actualPayout})` });
 });

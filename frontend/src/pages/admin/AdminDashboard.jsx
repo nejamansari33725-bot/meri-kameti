@@ -20,6 +20,37 @@ export default function AdminDashboard() {
   const [lateFine, setLateFine] = useState('0')
   const [adminNote, setAdminNote] = useState('')
 
+  // Admin Broadcast Notification to All Members
+  const [broadcastTitle, setBroadcastTitle] = useState('')
+  const [broadcastMessage, setBroadcastMessage] = useState('')
+  const [sendingBroadcast, setSendingBroadcast] = useState(false)
+
+  const handleSendBroadcast = async (alsoWhatsApp = false) => {
+    if (!broadcastTitle.trim() || !broadcastMessage.trim()) {
+      return toast.error('कृपया सूचना का शीर्षक और संदेश दोनों लिखें।')
+    }
+    setSendingBroadcast(true)
+    try {
+      const res = await api.post('/notifications/broadcast', {
+        title: broadcastTitle.trim(),
+        message: broadcastMessage.trim()
+      })
+      toast.success(res.data?.message || 'सभी सदस्यों को नोटिफिकेशन भेज दिया गया! 🔔✅')
+
+      if (alsoWhatsApp) {
+        const waMsg = `📢 *MERA KAMETI — ${broadcastTitle.trim()}* 📢\n━━━━━━━━━━━━━━━━━━━━\n${broadcastMessage.trim()}\n━━━━━━━━━━━━━━━━━━━━\n👉 पोर्टल देखें: https://merakameti.vercel.app\n💬 WhatsApp Group: ${whatsappLink}`
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(waMsg)}`, '_blank')
+      }
+
+      setBroadcastTitle('')
+      setBroadcastMessage('')
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'नोटिफिकेशन भेजने में त्रुटि आई।')
+    } finally {
+      setSendingBroadcast(false)
+    }
+  }
+
   const loadAllData = () => {
     Promise.all([
       api.get('/committee/summary'),
@@ -487,6 +518,70 @@ export default function AdminDashboard() {
             </div>
             <span className="text-blue-600 font-bold text-sm group-hover:translate-x-1 transition-transform">→</span>
           </button>
+        </div>
+      </div>
+
+      {/* Admin Broadcast In-App + WhatsApp Notification Card */}
+      <div className="card bg-gradient-to-br from-indigo-50 via-white to-emerald-50 border border-indigo-200 shadow-md space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg shrink-0 shadow-md shadow-indigo-600/20">
+              📢
+            </div>
+            <div>
+              <h3 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                सभी सदस्यों को सूचना / Notification भेजें (Broadcast to All Members)
+              </h3>
+              <p className="text-xs text-slate-500">
+                यहाँ से भेजा गया संदेश एक साथ सभी सक्रिय सदस्यों की 🔔 Notification Bell में दिखेगा
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 pt-1">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              📌 सूचना का शीर्षक / Title *
+            </label>
+            <input
+              type="text"
+              className="input text-sm"
+              placeholder="उदा. इस महीने की किश्त सूचना / जरूरी मीटिंग..."
+              value={broadcastTitle}
+              onChange={e => setBroadcastTitle(e.target.value)}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              📝 पूरा संदेश / Message *
+            </label>
+            <textarea
+              rows={2}
+              className="input text-sm"
+              placeholder="सभी सदस्य अपनी किश्त समय पर जमा कर दें..."
+              value={broadcastMessage}
+              onChange={e => setBroadcastMessage(e.target.value)}
+            />
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onClick={() => handleSendBroadcast(false)}
+              disabled={sendingBroadcast}
+              className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-md shadow-indigo-600/25 flex items-center gap-1.5 transition-all"
+            >
+              <span>🔔</span> {sendingBroadcast ? 'भेजा जा रहा है...' : 'सभी सदस्यों को भेजें'}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSendBroadcast(true)}
+              disabled={sendingBroadcast}
+              className="bg-[#25D366] hover:bg-[#20ba59] disabled:opacity-50 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-md shadow-green-600/25 flex items-center gap-1.5 transition-all"
+            >
+              <span>🔔 + 💬</span> ऐप + WhatsApp दोनों पर भेजें
+            </button>
+          </div>
         </div>
       </div>
 
