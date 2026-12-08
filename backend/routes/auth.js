@@ -285,7 +285,7 @@ router.post('/forgot-password', async (req, res) => {
   // Immediately commit new password to GitHub
   await db.syncToGitHub();
 
-  notifyWhatsApp(user.phone, `🔐 Mera Kameti: ${isAdmin ? 'Admin' : 'Aapka'} password safaltapoorvak badal diya gaya hai. Ab aap naye password se login kar sakte hain.`);
+  notifyWhatsApp(user.phone, `🔐 Apna Club: ${isAdmin ? 'Admin' : 'Aapka'} password safaltapoorvak badal diya gaya hai. Ab aap naye password se login kar sakte hain.`);
 
   res.json({ 
     success: true,

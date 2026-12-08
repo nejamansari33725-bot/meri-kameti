@@ -273,7 +273,7 @@ export default function Profile() {
               <p className="text-[11px] text-slate-500 mt-1">
                 {user?.role !== 'admin' 
                   ? '🔒 सुरक्षा नियम: मोबाइल नंबर खाता पहचान है। इसे केवल एडमिन (MD NEJAM ANSARI) बदल सकते हैं।'
-                  : '💡 इसी नंबर से आप Mera Kameti में लॉगिन करते हैं।'}
+                  : '💡 इसी नंबर से आप Apna Club में लॉगिन करते हैं।'}
               </p>
             </div>
 

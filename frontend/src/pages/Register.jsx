@@ -77,7 +77,7 @@ export default function Register() {
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-lg shadow-emerald-500/25 text-2xl mb-2">
             💰
           </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Mera Kameti</h1>
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Apna Club</h1>
           <p className="text-xs text-slate-500">नया सदस्य अकाउंट बनाएँ</p>
         </div>
 

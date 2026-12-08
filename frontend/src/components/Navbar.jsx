@@ -9,6 +9,7 @@ export default function Navbar() {
   const navigate = useNavigate()
   const location = useLocation()
   const [pendingCount, setPendingCount] = useState(0)
+  const [siteName, setSiteName] = useState('Apna Club')
   const [whatsappLink, setWhatsappLink] = useState('https://chat.whatsapp.com/GRIBOkERb9E4nly5vDJKcG?s=cl&p=a&mlu=4&ilr=4&iam=2')
 
   const handleLogout = () => {
@@ -20,6 +21,10 @@ export default function Navbar() {
 
   useEffect(() => {
     api.get('/settings').then(res => {
+      if (res.data?.data?.committee_name) {
+        setSiteName(res.data.data.committee_name)
+        document.title = `${res.data.data.committee_name} — आधुनिक कमिटी व खाता बही`
+      }
       if (res.data?.data?.whatsapp_group_link) {
         setWhatsappLink(res.data.data.whatsapp_group_link)
       }
@@ -66,7 +71,7 @@ export default function Navbar() {
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="font-extrabold text-base tracking-tight bg-gradient-to-r from-white via-slate-100 to-emerald-200 bg-clip-text text-transparent">
-                  Mera Kameti
+                  {siteName}
                 </span>
                 {isAdmin && (
                   <span className="bg-amber-400 text-slate-950 text-[10px] px-1.5 py-0.5 rounded-full font-black tracking-wide shadow-sm">

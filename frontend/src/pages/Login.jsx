@@ -98,7 +98,7 @@ export default function Login() {
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-lg shadow-emerald-500/25 text-2xl mb-2">
             💰
           </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Mera Kameti</h1>
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Apna Club</h1>
           <p className="text-xs text-slate-500">अपने अकाउंट में लॉगिन करें</p>
         </div>
 
@@ -238,7 +238,7 @@ export default function Login() {
                     अपना पासवर्ड रीसेट करवाने के लिए कृपया मुख्य एडमिन से संपर्क करें:
                   </p>
                   <a
-                    href="https://wa.me/918434776690?text=Namaste%20Nejam%20bhai,%20mera%20Mera%20Kameti%20password%20reset%20karna%20hai"
+                    href="https://wa.me/918434776690?text=Namaste%20Nejam%20bhai,%20mera%20Apna%20Club%20password%20reset%20karna%20hai"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-2 w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md text-xs transition-colors"
@@ -324,7 +324,7 @@ export default function Login() {
               <div className="pt-2">
                 {/* WhatsApp Help Option */}
                 <a
-                  href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`Admin Sahab, Mera Kameti me mera password reset kar dijiye. Mera Registered Mobile: ${forgotForm.phone || ''}`)}`}
+                  href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`Admin Sahab, Apna Club me mera password reset kar dijiye. Mera Registered Mobile: ${forgotForm.phone || ''}`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold text-center flex items-center justify-center gap-1.5 transition-all"

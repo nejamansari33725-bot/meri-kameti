@@ -103,11 +103,11 @@ router.get('/pdf', authMiddleware, adminOnly, (req, res) => {
   // Generate PDF
   const doc = new PDFDocument({ margin: 40 });
   res.setHeader('Content-Type', 'application/pdf');
-  res.setHeader('Content-Disposition', `attachment; filename=mera-kameti-${MONTH_NAMES[m]}-${y}.pdf`);
+  res.setHeader('Content-Disposition', `attachment; filename=apna-club-${MONTH_NAMES[m]}-${y}.pdf`);
   doc.pipe(res);
 
   // Header
-  doc.fontSize(22).fillColor('#16a34a').text('Mera Kameti', { align: 'center' });
+  doc.fontSize(22).fillColor('#16a34a').text('Apna Club', { align: 'center' });
   doc.fontSize(14).fillColor('#333').text(`Monthly Report & Ledger: ${MONTH_NAMES[m]} ${y}`, { align: 'center' });
   doc.moveDown();
 
@@ -152,7 +152,7 @@ router.get('/backup-data', allowAdminOrSecret, (req, res) => {
     try { notifications = db.prepare('SELECT * FROM notifications').all(); } catch (e) {}
 
     const backupPayload = {
-      app: 'Mera Kameti',
+      app: 'Apna Club',
       version: '1.0.0',
       timestamp: new Date().toISOString(),
       counts: {
@@ -176,7 +176,7 @@ router.get('/backup-data', allowAdminOrSecret, (req, res) => {
     };
 
     if (req.query.download === 'true') {
-      const filename = `mera-kameti-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      const filename = `apna-club-backup-${new Date().toISOString().slice(0, 10)}.json`;
       res.setHeader('Content-Type', 'application/json');
       res.setHeader('Content-Disposition', `attachment; filename=${filename}`);
       return res.send(JSON.stringify(backupPayload, null, 2));

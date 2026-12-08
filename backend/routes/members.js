@@ -35,12 +35,12 @@ router.put('/:id/approve-registration', authMiddleware, adminOnly, (req, res) =>
   db.prepare("UPDATE users SET status = 'active' WHERE id = ?").run(req.params.id);
 
   // Notify member via WhatsApp & in-app bell
-  notifyWhatsApp(user.phone, `🎉 Mubarak ho ${user.name}!\nAapka Mera Kameti account Admin dwara approve kar diya gaya hai. Ab aap login kar sakte hain!\n- Mera Kameti`);
+  notifyWhatsApp(user.phone, `🎉 Mubarak ho ${user.name}!\nAapka Apna Club account Admin dwara approve kar diya gaya hai. Ab aap login kar sakte hain!\n- Apna Club`);
   createNotification(
     db,
     user.id,
     '🎉 अकाउंट अप्रूव हो गया!',
-    `स्वागत है ${user.name}! एडमिन द्वारा आपका Mera Kameti अकाउंट स्वीकृत कर दिया गया है।`,
+    `स्वागत है ${user.name}! एडमिन द्वारा आपका Apna Club अकाउंट स्वीकृत कर दिया गया है।`,
     'account_approved'
   );
 
@@ -54,7 +54,7 @@ router.put('/:id/reject-registration', authMiddleware, adminOnly, (req, res) => 
 
   db.prepare("UPDATE users SET status = 'rejected' WHERE id = ?").run(req.params.id);
 
-  notifyWhatsApp(user.phone, `Aapka Mera Kameti registration request Admin dwara reject kar diya gaya hai.`);
+  notifyWhatsApp(user.phone, `Aapka Apna Club registration request Admin dwara reject kar diya gaya hai.`);
 
   res.json({ message: `${user.name} ka registration request reject kar diya gaya.` });
 });
@@ -257,7 +257,7 @@ router.put('/:id/ledger-adjustment', authMiddleware, adminOnly, async (req, res)
   } catch(e) {}
 
   if (member.phone && note) {
-    notifyWhatsApp(member.phone, `ℹ️ Mera Kameti Notice: Admin dwara aapka khata hisab update kiya gaya hai:\nKul Jama (Credit): Rs. ${creditVal !== null ? creditVal : 'N/A'}\nKul Uthaya (Debit): Rs. ${debitVal !== null ? debitVal : 'N/A'}\nLate Fine Jama: Rs. ${fineVal !== null ? fineVal : 'N/A'}\nLate Fine Bakaya (Due): Rs. ${fineDueVal !== null ? fineDueVal : 'N/A'}\nNote: ${note}`);
+    notifyWhatsApp(member.phone, `ℹ️ Apna Club Notice: Admin dwara aapka khata hisab update kiya gaya hai:\nKul Jama (Credit): Rs. ${creditVal !== null ? creditVal : 'N/A'}\nKul Uthaya (Debit): Rs. ${debitVal !== null ? debitVal : 'N/A'}\nLate Fine Jama: Rs. ${fineVal !== null ? fineVal : 'N/A'}\nLate Fine Bakaya (Due): Rs. ${fineDueVal !== null ? fineDueVal : 'N/A'}\nNote: ${note}`);
   }
 
   res.json({ 
@@ -304,7 +304,7 @@ router.delete('/:id', authMiddleware, adminOnly, (req, res) => {
   try {
     deleteTx();
     if (member.phone) {
-      notifyWhatsApp(member.phone, `Aapka account Mera Kameti se remove kar diya gaya hai.`);
+      notifyWhatsApp(member.phone, `Aapka account Apna Club se remove kar diya gaya hai.`);
     }
     res.json({ message: `${member.name} ko kameti se safaltapoorvak remove kar diya gaya. 🗑️` });
   } catch (err) {
@@ -370,7 +370,7 @@ router.post('/:id/late-fine', authMiddleware, adminOnly, (req, res) => {
 
   // Notify member via WhatsApp placeholder
   if (member.phone) {
-    notifyWhatsApp(member.phone, `⚠️ Mera Kameti Notice: Admin dwara aapke khate me Rs. ${fineAmount} ka Late Fine Due lagaya gaya hai (${MONTH_NAMES[m]} ${y}).\nKul Bakaya Late Fine: Rs. ${totalDue}\nKaran: ${reason || 'Kisht time par jama na karne par'}\nKripya Pay page par jakar ise jama karein: https://merakameti.vercel.app/pay\n- Mera Kameti`);
+    notifyWhatsApp(member.phone, `⚠️ Apna Club Notice: Admin dwara aapke khate me Rs. ${fineAmount} ka Late Fine Due lagaya gaya hai (${MONTH_NAMES[m]} ${y}).\nKul Bakaya Late Fine: Rs. ${totalDue}\nKaran: ${reason || 'Kisht time par jama na karne par'}\nKripya Pay page par jakar ise jama karein: https://apnaclub.vercel.app/pay\n- Apna Club`);
   }
 
   res.json({ 
@@ -512,7 +512,7 @@ router.put('/:id/reset-password', authMiddleware, adminOnly, async (req, res) =>
   await db.syncToGitHub();
 
   if (member.phone) {
-    notifyWhatsApp(member.phone, `🔐 Mera Kameti: Admin dwara aapka password reset karke '${pass}' kar diya gaya hai. Ab aap login kar sakte hain.`);
+    notifyWhatsApp(member.phone, `🔐 Apna Club: Admin dwara aapka password reset karke '${pass}' kar diya gaya hai. Ab aap login kar sakte hain.`);
   }
 
   res.json({ message: `${member.name} ka password reset ho gaya! Naya password: ${pass} ✅` });

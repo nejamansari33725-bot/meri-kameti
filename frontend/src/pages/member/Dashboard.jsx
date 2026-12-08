@@ -221,8 +221,8 @@ export default function MemberDashboard() {
                 )}
               </div>
               <div>
-                <p className="text-[10px] uppercase tracking-widest text-emerald-200 font-bold">Mera Kameti Card</p>
-                <p className="text-base font-extrabold tracking-wide mt-0.5">मेरा कमिटी पासबुक</p>
+                <p className="text-[10px] uppercase tracking-widest text-emerald-200 font-bold">Apna Club Card</p>
+                <p className="text-base font-extrabold tracking-wide mt-0.5">अपना क्लब पासबुक</p>
               </div>
             </div>
             <Link

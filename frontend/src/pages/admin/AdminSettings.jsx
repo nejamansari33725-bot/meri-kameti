@@ -9,7 +9,7 @@ export default function AdminSettings() {
 
   // Payment & Committee Settings State
   const [settings, setSettings] = useState({
-    committee_name: 'Mera Kameti',
+    committee_name: 'Apna Club',
     upi_id: 'ansarinizam57970-2@oksbi',
     upi_name: 'Nizam Ansari',
     qr_code_url: '/upi-qr.png',

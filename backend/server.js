@@ -115,7 +115,7 @@ app.use('/notifications', notificationRoutes);
 app.get(['/api/health', '/health'], (req, res) => {
   res.json({
     status: 'ok',
-    message: 'Mera Kameti chal raha hai! 🟢',
+    message: 'Apna Club chal raha hai! 🟢',
     platform: 'Vercel Serverless + GitHub Storage',
     dbReady: db.isReady,
     hasGhToken: !!(process.env.GITHUB_TOKEN || db.hasToken),
@@ -132,7 +132,7 @@ app.use((err, req, res, next) => {
 const PORT = process.env.PORT || 5000;
 if (!process.env.VERCEL) {
   app.listen(PORT, () => {
-    console.log(`🚀 Mera Kameti server port ${PORT} pe chal raha hai`);
+    console.log(`🚀 Apna Club server port ${PORT} pe chal raha hai`);
     console.log(`📱 Admin: MD NEJAM ANSARI (8434776690)`);
   });
 }

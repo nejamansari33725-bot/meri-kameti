@@ -271,7 +271,7 @@ router.put('/:id/approve', authMiddleware, adminOnly, (req, res) => {
   const member = db.prepare('SELECT name, phone FROM users WHERE id = ?').get(payment.user_id);
   if (member) {
     const fineMsg = fine > 0 ? `\nLate Fine: Rs. ${fine}` : '';
-    notifyWhatsApp(member.phone, `✅ Aapka payment approve ho gaya!\nAmount: Rs. ${payment.amount}${fineMsg}\nMonth: ${payment.month}/${payment.year}\n${admin_note ? 'Note: ' + admin_note : ''}\n- Mera Kameti`);
+    notifyWhatsApp(member.phone, `✅ Aapka payment approve ho gaya!\nAmount: Rs. ${payment.amount}${fineMsg}\nMonth: ${payment.month}/${payment.year}\n${admin_note ? 'Note: ' + admin_note : ''}\n- Apna Club`);
   }
 
   // Insert in-app notification for the member and broadcast to all other active members
@@ -309,7 +309,7 @@ router.put('/:id/reject', authMiddleware, adminOnly, (req, res) => {
   // Notify member
   const member = db.prepare('SELECT name, phone FROM users WHERE id = ?').get(payment.user_id);
   if (member) {
-    notifyWhatsApp(member.phone, `❌ Aapka payment reject ho gaya.\nAmount: Rs. ${payment.amount}\nMonth: ${payment.month}/${payment.year}\nReason: ${admin_note || 'Admin ne check kiya'}\nDobara submit karein.\n- Mera Kameti`);
+    notifyWhatsApp(member.phone, `❌ Aapka payment reject ho gaya.\nAmount: Rs. ${payment.amount}\nMonth: ${payment.month}/${payment.year}\nReason: ${admin_note || 'Admin ne check kiya'}\nDobara submit karein.\n- Apna Club`);
   }
 
   // Insert in-app notification
