@@ -829,10 +829,10 @@
       "note": null,
       "month": 12,
       "year": 2026,
-      "status": "pending",
-      "admin_note": null,
+      "status": "approved",
+      "admin_note": "Paid",
       "submitted_at": "2026-12-09 16:45:15",
-      "reviewed_at": null
+      "reviewed_at": "2026-12-09 17:14:56"
     }
   ],
   "committee_rounds": [
@@ -1940,7 +1940,169 @@
       "type": "payment_pending",
       "is_read": 0,
       "created_at": "2026-12-09 16:45:15"
+    },
+    {
+      "id": 117,
+      "user_id": 23,
+      "title": "✅ पेमेंट स्वीकृत (Payment Approved) - 12/2026",
+      "message": "आपकी ₹500 की पेमेंट एडमिन द्वारा स्वीकृत कर दी गई है।",
+      "type": "payment_approved",
+      "is_read": 0,
+      "created_at": "2026-12-09 17:14:56"
+    },
+    {
+      "id": 118,
+      "user_id": 3,
+      "title": "✅ पेमेंट स्वीकृत - Mujahid Ansari",
+      "message": "Mujahid Ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-09 17:14:56"
+    },
+    {
+      "id": 119,
+      "user_id": 4,
+      "title": "✅ पेमेंट स्वीकृत - Mujahid Ansari",
+      "message": "Mujahid Ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-09 17:14:56"
+    },
+    {
+      "id": 120,
+      "user_id": 6,
+      "title": "✅ पेमेंट स्वीकृत - Mujahid Ansari",
+      "message": "Mujahid Ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-09 17:14:56"
+    },
+    {
+      "id": 121,
+      "user_id": 7,
+      "title": "✅ पेमेंट स्वीकृत - Mujahid Ansari",
+      "message": "Mujahid Ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-09 17:14:56"
+    },
+    {
+      "id": 122,
+      "user_id": 8,
+      "title": "✅ पेमेंट स्वीकृत - Mujahid Ansari",
+      "message": "Mujahid Ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-09 17:14:56"
+    },
+    {
+      "id": 123,
+      "user_id": 9,
+      "title": "✅ पेमेंट स्वीकृत - Mujahid Ansari",
+      "message": "Mujahid Ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-09 17:14:56"
+    },
+    {
+      "id": 124,
+      "user_id": 11,
+      "title": "✅ पेमेंट स्वीकृत - Mujahid Ansari",
+      "message": "Mujahid Ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-09 17:14:56"
+    },
+    {
+      "id": 125,
+      "user_id": 12,
+      "title": "✅ पेमेंट स्वीकृत - Mujahid Ansari",
+      "message": "Mujahid Ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-09 17:14:56"
+    },
+    {
+      "id": 126,
+      "user_id": 13,
+      "title": "✅ पेमेंट स्वीकृत - Mujahid Ansari",
+      "message": "Mujahid Ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-09 17:14:56"
+    },
+    {
+      "id": 127,
+      "user_id": 14,
+      "title": "✅ पेमेंट स्वीकृत - Mujahid Ansari",
+      "message": "Mujahid Ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-09 17:14:56"
+    },
+    {
+      "id": 128,
+      "user_id": 15,
+      "title": "✅ पेमेंट स्वीकृत - Mujahid Ansari",
+      "message": "Mujahid Ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-09 17:14:56"
+    },
+    {
+      "id": 129,
+      "user_id": 16,
+      "title": "✅ पेमेंट स्वीकृत - Mujahid Ansari",
+      "message": "Mujahid Ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-09 17:14:56"
+    },
+    {
+      "id": 130,
+      "user_id": 18,
+      "title": "✅ पेमेंट स्वीकृत - Mujahid Ansari",
+      "message": "Mujahid Ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-09 17:14:56"
+    },
+    {
+      "id": 131,
+      "user_id": 19,
+      "title": "✅ पेमेंट स्वीकृत - Mujahid Ansari",
+      "message": "Mujahid Ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-09 17:14:56"
+    },
+    {
+      "id": 132,
+      "user_id": 20,
+      "title": "✅ पेमेंट स्वीकृत - Mujahid Ansari",
+      "message": "Mujahid Ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-09 17:14:56"
+    },
+    {
+      "id": 133,
+      "user_id": 21,
+      "title": "✅ पेमेंट स्वीकृत - Mujahid Ansari",
+      "message": "Mujahid Ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-09 17:14:56"
+    },
+    {
+      "id": 134,
+      "user_id": 24,
+      "title": "✅ पेमेंट स्वीकृत - Mujahid Ansari",
+      "message": "Mujahid Ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-09 17:14:56"
     }
   ],
-  "exported_at": "2026-12-09T16:45:15.488Z"
+  "exported_at": "2026-12-09T17:14:56.547Z"
 }
