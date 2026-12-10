@@ -152,7 +152,7 @@
       "password": "$2a$10$tFumfQLMHjDEJtAfG5I91OkgqqWUWu2so82LvCIT6kb93u6oE1qG2",
       "role": "member",
       "status": "active",
-      "profile_photo": null,
+      "profile_photo": "/uploads/avatar_1796870299649.jpg",
       "security_hint": null,
       "custom_credit": null,
       "custom_debit": null,
@@ -2291,5 +2291,5 @@
       "created_at": "2026-12-10 01:36:07"
     }
   ],
-  "exported_at": "2026-12-10T02:36:28.827Z"
+  "exported_at": "2026-12-10T02:38:21.291Z"
 }
