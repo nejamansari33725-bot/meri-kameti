@@ -877,10 +877,10 @@
       "note": null,
       "month": 12,
       "year": 2026,
-      "status": "pending",
+      "status": "approved",
       "admin_note": null,
       "submitted_at": "2026-12-10 14:37:48",
-      "reviewed_at": null
+      "reviewed_at": "2026-12-10 14:42:12"
     }
   ],
   "committee_rounds": [
@@ -2663,7 +2663,169 @@
       "type": "payment_pending",
       "is_read": 0,
       "created_at": "2026-12-10 14:37:48"
+    },
+    {
+      "id": 192,
+      "user_id": 20,
+      "title": "✅ पेमेंट स्वीकृत (Payment Approved) - 12/2026",
+      "message": "आपकी ₹500 की पेमेंट एडमिन द्वारा स्वीकृत कर दी गई है।",
+      "type": "payment_approved",
+      "is_read": 0,
+      "created_at": "2026-12-10 14:42:12"
+    },
+    {
+      "id": 193,
+      "user_id": 3,
+      "title": "✅ पेमेंट स्वीकृत - Badal kumar",
+      "message": "Badal kumar की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 14:42:12"
+    },
+    {
+      "id": 194,
+      "user_id": 4,
+      "title": "✅ पेमेंट स्वीकृत - Badal kumar",
+      "message": "Badal kumar की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 14:42:12"
+    },
+    {
+      "id": 195,
+      "user_id": 6,
+      "title": "✅ पेमेंट स्वीकृत - Badal kumar",
+      "message": "Badal kumar की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 14:42:12"
+    },
+    {
+      "id": 196,
+      "user_id": 7,
+      "title": "✅ पेमेंट स्वीकृत - Badal kumar",
+      "message": "Badal kumar की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 14:42:12"
+    },
+    {
+      "id": 197,
+      "user_id": 8,
+      "title": "✅ पेमेंट स्वीकृत - Badal kumar",
+      "message": "Badal kumar की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 14:42:12"
+    },
+    {
+      "id": 198,
+      "user_id": 9,
+      "title": "✅ पेमेंट स्वीकृत - Badal kumar",
+      "message": "Badal kumar की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 14:42:12"
+    },
+    {
+      "id": 199,
+      "user_id": 11,
+      "title": "✅ पेमेंट स्वीकृत - Badal kumar",
+      "message": "Badal kumar की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 14:42:12"
+    },
+    {
+      "id": 200,
+      "user_id": 12,
+      "title": "✅ पेमेंट स्वीकृत - Badal kumar",
+      "message": "Badal kumar की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 14:42:12"
+    },
+    {
+      "id": 201,
+      "user_id": 13,
+      "title": "✅ पेमेंट स्वीकृत - Badal kumar",
+      "message": "Badal kumar की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 14:42:12"
+    },
+    {
+      "id": 202,
+      "user_id": 14,
+      "title": "✅ पेमेंट स्वीकृत - Badal kumar",
+      "message": "Badal kumar की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 14:42:12"
+    },
+    {
+      "id": 203,
+      "user_id": 15,
+      "title": "✅ पेमेंट स्वीकृत - Badal kumar",
+      "message": "Badal kumar की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 14:42:12"
+    },
+    {
+      "id": 204,
+      "user_id": 16,
+      "title": "✅ पेमेंट स्वीकृत - Badal kumar",
+      "message": "Badal kumar की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 14:42:12"
+    },
+    {
+      "id": 205,
+      "user_id": 18,
+      "title": "✅ पेमेंट स्वीकृत - Badal kumar",
+      "message": "Badal kumar की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 14:42:12"
+    },
+    {
+      "id": 206,
+      "user_id": 19,
+      "title": "✅ पेमेंट स्वीकृत - Badal kumar",
+      "message": "Badal kumar की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 14:42:12"
+    },
+    {
+      "id": 207,
+      "user_id": 21,
+      "title": "✅ पेमेंट स्वीकृत - Badal kumar",
+      "message": "Badal kumar की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 14:42:12"
+    },
+    {
+      "id": 208,
+      "user_id": 23,
+      "title": "✅ पेमेंट स्वीकृत - Badal kumar",
+      "message": "Badal kumar की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 14:42:12"
+    },
+    {
+      "id": 209,
+      "user_id": 24,
+      "title": "✅ पेमेंट स्वीकृत - Badal kumar",
+      "message": "Badal kumar की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 14:42:12"
     }
   ],
-  "exported_at": "2026-12-10T14:37:48.682Z"
+  "exported_at": "2026-12-10T14:42:12.969Z"
 }
