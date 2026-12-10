@@ -833,6 +833,22 @@
       "admin_note": "Paid",
       "submitted_at": "2026-12-09 16:45:15",
       "reviewed_at": "2026-12-09 17:14:56"
+    },
+    {
+      "id": 34,
+      "user_id": 8,
+      "amount": 500,
+      "late_fine": 0,
+      "repayment_amount": 0,
+      "screenshot_path": null,
+      "reference_no": null,
+      "note": null,
+      "month": 12,
+      "year": 2026,
+      "status": "pending",
+      "admin_note": null,
+      "submitted_at": "2026-12-10 01:20:04",
+      "reviewed_at": null
     }
   ],
   "committee_rounds": [
@@ -2102,7 +2118,16 @@
       "type": "payment_approved_broadcast",
       "is_read": 0,
       "created_at": "2026-12-09 17:14:56"
+    },
+    {
+      "id": 135,
+      "user_id": 2,
+      "title": "💰 नया पेमेंट अप्रूवल - ₹500",
+      "message": "Md Daud Ansari ने 12/2026 के लिए ₹500 की पेमेंट सबमिट की है। कृपया चेक करके अप्रूव करें।",
+      "type": "payment_pending",
+      "is_read": 0,
+      "created_at": "2026-12-10 01:20:04"
     }
   ],
-  "exported_at": "2026-12-09T17:15:43.719Z"
+  "exported_at": "2026-12-10T01:20:04.803Z"
 }
