@@ -2289,7 +2289,169 @@
       "type": "payment_approved_broadcast",
       "is_read": 0,
       "created_at": "2026-12-10 01:36:07"
+    },
+    {
+      "id": 154,
+      "user_id": 3,
+      "title": "📢 Apna club december month payment reminder",
+      "message": "Aaj last date hai payment ka kal se jo bheje ga paisa usko day/10rupees lage ga late fine",
+      "type": "admin_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 04:44:03"
+    },
+    {
+      "id": 155,
+      "user_id": 4,
+      "title": "📢 Apna club december month payment reminder",
+      "message": "Aaj last date hai payment ka kal se jo bheje ga paisa usko day/10rupees lage ga late fine",
+      "type": "admin_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 04:44:03"
+    },
+    {
+      "id": 156,
+      "user_id": 6,
+      "title": "📢 Apna club december month payment reminder",
+      "message": "Aaj last date hai payment ka kal se jo bheje ga paisa usko day/10rupees lage ga late fine",
+      "type": "admin_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 04:44:03"
+    },
+    {
+      "id": 157,
+      "user_id": 7,
+      "title": "📢 Apna club december month payment reminder",
+      "message": "Aaj last date hai payment ka kal se jo bheje ga paisa usko day/10rupees lage ga late fine",
+      "type": "admin_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 04:44:03"
+    },
+    {
+      "id": 158,
+      "user_id": 8,
+      "title": "📢 Apna club december month payment reminder",
+      "message": "Aaj last date hai payment ka kal se jo bheje ga paisa usko day/10rupees lage ga late fine",
+      "type": "admin_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 04:44:03"
+    },
+    {
+      "id": 159,
+      "user_id": 9,
+      "title": "📢 Apna club december month payment reminder",
+      "message": "Aaj last date hai payment ka kal se jo bheje ga paisa usko day/10rupees lage ga late fine",
+      "type": "admin_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 04:44:03"
+    },
+    {
+      "id": 160,
+      "user_id": 11,
+      "title": "📢 Apna club december month payment reminder",
+      "message": "Aaj last date hai payment ka kal se jo bheje ga paisa usko day/10rupees lage ga late fine",
+      "type": "admin_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 04:44:03"
+    },
+    {
+      "id": 161,
+      "user_id": 12,
+      "title": "📢 Apna club december month payment reminder",
+      "message": "Aaj last date hai payment ka kal se jo bheje ga paisa usko day/10rupees lage ga late fine",
+      "type": "admin_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 04:44:03"
+    },
+    {
+      "id": 162,
+      "user_id": 13,
+      "title": "📢 Apna club december month payment reminder",
+      "message": "Aaj last date hai payment ka kal se jo bheje ga paisa usko day/10rupees lage ga late fine",
+      "type": "admin_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 04:44:03"
+    },
+    {
+      "id": 163,
+      "user_id": 14,
+      "title": "📢 Apna club december month payment reminder",
+      "message": "Aaj last date hai payment ka kal se jo bheje ga paisa usko day/10rupees lage ga late fine",
+      "type": "admin_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 04:44:03"
+    },
+    {
+      "id": 164,
+      "user_id": 15,
+      "title": "📢 Apna club december month payment reminder",
+      "message": "Aaj last date hai payment ka kal se jo bheje ga paisa usko day/10rupees lage ga late fine",
+      "type": "admin_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 04:44:03"
+    },
+    {
+      "id": 165,
+      "user_id": 16,
+      "title": "📢 Apna club december month payment reminder",
+      "message": "Aaj last date hai payment ka kal se jo bheje ga paisa usko day/10rupees lage ga late fine",
+      "type": "admin_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 04:44:03"
+    },
+    {
+      "id": 166,
+      "user_id": 18,
+      "title": "📢 Apna club december month payment reminder",
+      "message": "Aaj last date hai payment ka kal se jo bheje ga paisa usko day/10rupees lage ga late fine",
+      "type": "admin_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 04:44:03"
+    },
+    {
+      "id": 167,
+      "user_id": 19,
+      "title": "📢 Apna club december month payment reminder",
+      "message": "Aaj last date hai payment ka kal se jo bheje ga paisa usko day/10rupees lage ga late fine",
+      "type": "admin_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 04:44:03"
+    },
+    {
+      "id": 168,
+      "user_id": 20,
+      "title": "📢 Apna club december month payment reminder",
+      "message": "Aaj last date hai payment ka kal se jo bheje ga paisa usko day/10rupees lage ga late fine",
+      "type": "admin_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 04:44:03"
+    },
+    {
+      "id": 169,
+      "user_id": 21,
+      "title": "📢 Apna club december month payment reminder",
+      "message": "Aaj last date hai payment ka kal se jo bheje ga paisa usko day/10rupees lage ga late fine",
+      "type": "admin_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 04:44:03"
+    },
+    {
+      "id": 170,
+      "user_id": 23,
+      "title": "📢 Apna club december month payment reminder",
+      "message": "Aaj last date hai payment ka kal se jo bheje ga paisa usko day/10rupees lage ga late fine",
+      "type": "admin_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 04:44:03"
+    },
+    {
+      "id": 171,
+      "user_id": 24,
+      "title": "📢 Apna club december month payment reminder",
+      "message": "Aaj last date hai payment ka kal se jo bheje ga paisa usko day/10rupees lage ga late fine",
+      "type": "admin_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 04:44:03"
     }
   ],
-  "exported_at": "2026-12-10T02:38:21.291Z"
+  "exported_at": "2026-12-10T04:44:03.888Z"
 }
