@@ -202,7 +202,7 @@
       "status": "active",
       "profile_photo": null,
       "security_hint": null,
-      "custom_credit": 500,
+      "custom_credit": 1000,
       "custom_debit": 0,
       "custom_late_fine": 0,
       "custom_late_fine_due": 0,
@@ -861,10 +861,10 @@
       "note": null,
       "month": 12,
       "year": 2026,
-      "status": "pending",
+      "status": "approved",
       "admin_note": null,
       "submitted_at": "2026-12-10 09:11:05",
-      "reviewed_at": null
+      "reviewed_at": "2026-12-10 09:12:16"
     }
   ],
   "committee_rounds": [
@@ -2476,7 +2476,169 @@
       "type": "payment_pending",
       "is_read": 0,
       "created_at": "2026-12-10 09:11:05"
+    },
+    {
+      "id": 173,
+      "user_id": 16,
+      "title": "✅ पेमेंट स्वीकृत (Payment Approved) - 12/2026",
+      "message": "आपकी ₹500 की पेमेंट एडमिन द्वारा स्वीकृत कर दी गई है।",
+      "type": "payment_approved",
+      "is_read": 0,
+      "created_at": "2026-12-10 09:12:16"
+    },
+    {
+      "id": 174,
+      "user_id": 3,
+      "title": "✅ पेमेंट स्वीकृत - Md Sohel ansari",
+      "message": "Md Sohel ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 09:12:16"
+    },
+    {
+      "id": 175,
+      "user_id": 4,
+      "title": "✅ पेमेंट स्वीकृत - Md Sohel ansari",
+      "message": "Md Sohel ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 09:12:16"
+    },
+    {
+      "id": 176,
+      "user_id": 6,
+      "title": "✅ पेमेंट स्वीकृत - Md Sohel ansari",
+      "message": "Md Sohel ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 09:12:16"
+    },
+    {
+      "id": 177,
+      "user_id": 7,
+      "title": "✅ पेमेंट स्वीकृत - Md Sohel ansari",
+      "message": "Md Sohel ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 09:12:16"
+    },
+    {
+      "id": 178,
+      "user_id": 8,
+      "title": "✅ पेमेंट स्वीकृत - Md Sohel ansari",
+      "message": "Md Sohel ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 09:12:16"
+    },
+    {
+      "id": 179,
+      "user_id": 9,
+      "title": "✅ पेमेंट स्वीकृत - Md Sohel ansari",
+      "message": "Md Sohel ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 09:12:16"
+    },
+    {
+      "id": 180,
+      "user_id": 11,
+      "title": "✅ पेमेंट स्वीकृत - Md Sohel ansari",
+      "message": "Md Sohel ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 09:12:16"
+    },
+    {
+      "id": 181,
+      "user_id": 12,
+      "title": "✅ पेमेंट स्वीकृत - Md Sohel ansari",
+      "message": "Md Sohel ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 09:12:16"
+    },
+    {
+      "id": 182,
+      "user_id": 13,
+      "title": "✅ पेमेंट स्वीकृत - Md Sohel ansari",
+      "message": "Md Sohel ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 09:12:16"
+    },
+    {
+      "id": 183,
+      "user_id": 14,
+      "title": "✅ पेमेंट स्वीकृत - Md Sohel ansari",
+      "message": "Md Sohel ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 09:12:16"
+    },
+    {
+      "id": 184,
+      "user_id": 15,
+      "title": "✅ पेमेंट स्वीकृत - Md Sohel ansari",
+      "message": "Md Sohel ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 09:12:16"
+    },
+    {
+      "id": 185,
+      "user_id": 18,
+      "title": "✅ पेमेंट स्वीकृत - Md Sohel ansari",
+      "message": "Md Sohel ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 09:12:16"
+    },
+    {
+      "id": 186,
+      "user_id": 19,
+      "title": "✅ पेमेंट स्वीकृत - Md Sohel ansari",
+      "message": "Md Sohel ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 09:12:16"
+    },
+    {
+      "id": 187,
+      "user_id": 20,
+      "title": "✅ पेमेंट स्वीकृत - Md Sohel ansari",
+      "message": "Md Sohel ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 09:12:16"
+    },
+    {
+      "id": 188,
+      "user_id": 21,
+      "title": "✅ पेमेंट स्वीकृत - Md Sohel ansari",
+      "message": "Md Sohel ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 09:12:16"
+    },
+    {
+      "id": 189,
+      "user_id": 23,
+      "title": "✅ पेमेंट स्वीकृत - Md Sohel ansari",
+      "message": "Md Sohel ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 09:12:16"
+    },
+    {
+      "id": 190,
+      "user_id": 24,
+      "title": "✅ पेमेंट स्वीकृत - Md Sohel ansari",
+      "message": "Md Sohel ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-10 09:12:16"
     }
   ],
-  "exported_at": "2026-12-10T09:11:05.525Z"
+  "exported_at": "2026-12-10T09:12:16.252Z"
 }
