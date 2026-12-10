@@ -881,6 +881,22 @@
       "admin_note": null,
       "submitted_at": "2026-12-10 14:37:48",
       "reviewed_at": "2026-12-10 14:42:12"
+    },
+    {
+      "id": 37,
+      "user_id": 14,
+      "amount": 500,
+      "late_fine": 0,
+      "repayment_amount": 0,
+      "screenshot_path": null,
+      "reference_no": null,
+      "note": null,
+      "month": 12,
+      "year": 2026,
+      "status": "pending",
+      "admin_note": null,
+      "submitted_at": "2026-12-10 14:46:19",
+      "reviewed_at": null
     }
   ],
   "committee_rounds": [
@@ -2825,7 +2841,16 @@
       "type": "payment_approved_broadcast",
       "is_read": 0,
       "created_at": "2026-12-10 14:42:12"
+    },
+    {
+      "id": 210,
+      "user_id": 2,
+      "title": "💰 नया पेमेंट अप्रूवल - ₹500",
+      "message": "Kaushar ने 12/2026 के लिए ₹500 की पेमेंट सबमिट की है। कृपया चेक करके अप्रूव करें।",
+      "type": "payment_pending",
+      "is_read": 0,
+      "created_at": "2026-12-10 14:46:19"
     }
   ],
-  "exported_at": "2026-12-10T14:42:12.969Z"
+  "exported_at": "2026-12-10T14:46:19.709Z"
 }
