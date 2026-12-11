@@ -138,7 +138,7 @@
       "status": "active",
       "profile_photo": "/uploads/avatar_1793557702385.png",
       "security_hint": null,
-      "custom_credit": 500,
+      "custom_credit": 1000,
       "custom_debit": 0,
       "custom_late_fine": 0,
       "custom_late_fine_due": 0,
@@ -957,10 +957,10 @@
       "note": null,
       "month": 12,
       "year": 2026,
-      "status": "pending",
+      "status": "approved",
       "admin_note": null,
       "submitted_at": "2026-12-11 04:14:47",
-      "reviewed_at": null
+      "reviewed_at": "2026-12-11 04:15:07"
     }
   ],
   "committee_rounds": [
@@ -3656,7 +3656,178 @@
       "type": "payment_pending",
       "is_read": 0,
       "created_at": "2026-12-11 04:14:47"
+    },
+    {
+      "id": 292,
+      "user_id": 12,
+      "title": "✅ पेमेंट स्वीकृत (Payment Approved) - 12/2026",
+      "message": "आपकी ₹500 की पेमेंट एडमिन द्वारा स्वीकृत कर दी गई है।",
+      "type": "payment_approved",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:15:07"
+    },
+    {
+      "id": 293,
+      "user_id": 3,
+      "title": "✅ पेमेंट स्वीकृत - Md raja ansari",
+      "message": "Md raja ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:15:07"
+    },
+    {
+      "id": 294,
+      "user_id": 4,
+      "title": "✅ पेमेंट स्वीकृत - Md raja ansari",
+      "message": "Md raja ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:15:07"
+    },
+    {
+      "id": 295,
+      "user_id": 6,
+      "title": "✅ पेमेंट स्वीकृत - Md raja ansari",
+      "message": "Md raja ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:15:07"
+    },
+    {
+      "id": 296,
+      "user_id": 7,
+      "title": "✅ पेमेंट स्वीकृत - Md raja ansari",
+      "message": "Md raja ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:15:07"
+    },
+    {
+      "id": 297,
+      "user_id": 8,
+      "title": "✅ पेमेंट स्वीकृत - Md raja ansari",
+      "message": "Md raja ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:15:07"
+    },
+    {
+      "id": 298,
+      "user_id": 9,
+      "title": "✅ पेमेंट स्वीकृत - Md raja ansari",
+      "message": "Md raja ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:15:07"
+    },
+    {
+      "id": 299,
+      "user_id": 11,
+      "title": "✅ पेमेंट स्वीकृत - Md raja ansari",
+      "message": "Md raja ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:15:07"
+    },
+    {
+      "id": 300,
+      "user_id": 13,
+      "title": "✅ पेमेंट स्वीकृत - Md raja ansari",
+      "message": "Md raja ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:15:07"
+    },
+    {
+      "id": 301,
+      "user_id": 14,
+      "title": "✅ पेमेंट स्वीकृत - Md raja ansari",
+      "message": "Md raja ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:15:07"
+    },
+    {
+      "id": 302,
+      "user_id": 15,
+      "title": "✅ पेमेंट स्वीकृत - Md raja ansari",
+      "message": "Md raja ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:15:07"
+    },
+    {
+      "id": 303,
+      "user_id": 16,
+      "title": "✅ पेमेंट स्वीकृत - Md raja ansari",
+      "message": "Md raja ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:15:07"
+    },
+    {
+      "id": 304,
+      "user_id": 18,
+      "title": "✅ पेमेंट स्वीकृत - Md raja ansari",
+      "message": "Md raja ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:15:07"
+    },
+    {
+      "id": 305,
+      "user_id": 19,
+      "title": "✅ पेमेंट स्वीकृत - Md raja ansari",
+      "message": "Md raja ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:15:07"
+    },
+    {
+      "id": 306,
+      "user_id": 20,
+      "title": "✅ पेमेंट स्वीकृत - Md raja ansari",
+      "message": "Md raja ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:15:07"
+    },
+    {
+      "id": 307,
+      "user_id": 21,
+      "title": "✅ पेमेंट स्वीकृत - Md raja ansari",
+      "message": "Md raja ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:15:07"
+    },
+    {
+      "id": 308,
+      "user_id": 23,
+      "title": "✅ पेमेंट स्वीकृत - Md raja ansari",
+      "message": "Md raja ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:15:07"
+    },
+    {
+      "id": 309,
+      "user_id": 24,
+      "title": "✅ पेमेंट स्वीकृत - Md raja ansari",
+      "message": "Md raja ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:15:07"
+    },
+    {
+      "id": 310,
+      "user_id": 26,
+      "title": "✅ पेमेंट स्वीकृत - Md raja ansari",
+      "message": "Md raja ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:15:07"
     }
   ],
-  "exported_at": "2026-12-11T04:14:47.392Z"
+  "exported_at": "2026-12-11T04:15:07.982Z"
 }
