@@ -945,6 +945,22 @@
       "admin_note": null,
       "submitted_at": "2026-12-11 03:55:35",
       "reviewed_at": "2026-12-11 03:56:00"
+    },
+    {
+      "id": 40,
+      "user_id": 12,
+      "amount": 500,
+      "late_fine": 0,
+      "repayment_amount": 0,
+      "screenshot_path": null,
+      "reference_no": null,
+      "note": null,
+      "month": 12,
+      "year": 2026,
+      "status": "pending",
+      "admin_note": null,
+      "submitted_at": "2026-12-11 04:14:47",
+      "reviewed_at": null
     }
   ],
   "committee_rounds": [
@@ -3631,7 +3647,16 @@
       "type": "late_fine_notice",
       "is_read": 0,
       "created_at": "2026-12-11 04:12:13"
+    },
+    {
+      "id": 291,
+      "user_id": 2,
+      "title": "💰 नया पेमेंट अप्रूवल - ₹500",
+      "message": "Md raja ansari ने 12/2026 के लिए ₹500 की पेमेंट सबमिट की है। कृपया चेक करके अप्रूव करें।",
+      "type": "payment_pending",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:14:47"
     }
   ],
-  "exported_at": "2026-12-11T04:12:13.233Z"
+  "exported_at": "2026-12-11T04:14:47.392Z"
 }
