@@ -186,7 +186,7 @@
       "status": "active",
       "profile_photo": null,
       "security_hint": null,
-      "custom_credit": 500,
+      "custom_credit": 1000,
       "custom_debit": 0,
       "custom_late_fine": 0,
       "custom_late_fine_due": 0,
@@ -4019,7 +4019,16 @@
       "type": "ledger_update",
       "is_read": 0,
       "created_at": "2026-12-11 12:20:34"
+    },
+    {
+      "id": 333,
+      "user_id": 15,
+      "title": "ℹ️ खाता हिसाब अपडेट हुआ",
+      "message": "एडमिन ने आपका खाता अपडेट किया (कुल जमा: ₹1000, उठाया: ₹0)",
+      "type": "ledger_update",
+      "is_read": 0,
+      "created_at": "2026-12-11 12:48:31"
     }
   ],
-  "exported_at": "2026-12-11T12:20:34.333Z"
+  "exported_at": "2026-12-11T12:48:31.437Z"
 }
