@@ -42,7 +42,7 @@
       "status": "active",
       "profile_photo": "/uploads/avatar_1795563163367.jpg",
       "security_hint": null,
-      "custom_credit": 500,
+      "custom_credit": 1000,
       "custom_debit": 0,
       "custom_late_fine": 0,
       "custom_late_fine_due": 0,
@@ -973,10 +973,10 @@
       "note": null,
       "month": 12,
       "year": 2026,
-      "status": "pending",
+      "status": "approved",
       "admin_note": null,
       "submitted_at": "2026-12-11 10:51:21",
-      "reviewed_at": null
+      "reviewed_at": "2026-12-11 11:56:34"
     }
   ],
   "committee_rounds": [
@@ -3852,7 +3852,178 @@
       "type": "payment_pending",
       "is_read": 0,
       "created_at": "2026-12-11 10:51:21"
+    },
+    {
+      "id": 312,
+      "user_id": 4,
+      "title": "✅ पेमेंट स्वीकृत (Payment Approved) - 12/2026",
+      "message": "आपकी ₹500 की पेमेंट एडमिन द्वारा स्वीकृत कर दी गई है।",
+      "type": "payment_approved",
+      "is_read": 0,
+      "created_at": "2026-12-11 11:56:34"
+    },
+    {
+      "id": 313,
+      "user_id": 3,
+      "title": "✅ पेमेंट स्वीकृत - Neyaz ansari",
+      "message": "Neyaz ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 11:56:34"
+    },
+    {
+      "id": 314,
+      "user_id": 6,
+      "title": "✅ पेमेंट स्वीकृत - Neyaz ansari",
+      "message": "Neyaz ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 11:56:34"
+    },
+    {
+      "id": 315,
+      "user_id": 7,
+      "title": "✅ पेमेंट स्वीकृत - Neyaz ansari",
+      "message": "Neyaz ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 11:56:34"
+    },
+    {
+      "id": 316,
+      "user_id": 8,
+      "title": "✅ पेमेंट स्वीकृत - Neyaz ansari",
+      "message": "Neyaz ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 11:56:34"
+    },
+    {
+      "id": 317,
+      "user_id": 9,
+      "title": "✅ पेमेंट स्वीकृत - Neyaz ansari",
+      "message": "Neyaz ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 11:56:34"
+    },
+    {
+      "id": 318,
+      "user_id": 11,
+      "title": "✅ पेमेंट स्वीकृत - Neyaz ansari",
+      "message": "Neyaz ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 11:56:34"
+    },
+    {
+      "id": 319,
+      "user_id": 12,
+      "title": "✅ पेमेंट स्वीकृत - Neyaz ansari",
+      "message": "Neyaz ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 11:56:34"
+    },
+    {
+      "id": 320,
+      "user_id": 13,
+      "title": "✅ पेमेंट स्वीकृत - Neyaz ansari",
+      "message": "Neyaz ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 11:56:34"
+    },
+    {
+      "id": 321,
+      "user_id": 14,
+      "title": "✅ पेमेंट स्वीकृत - Neyaz ansari",
+      "message": "Neyaz ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 11:56:34"
+    },
+    {
+      "id": 322,
+      "user_id": 15,
+      "title": "✅ पेमेंट स्वीकृत - Neyaz ansari",
+      "message": "Neyaz ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 11:56:34"
+    },
+    {
+      "id": 323,
+      "user_id": 16,
+      "title": "✅ पेमेंट स्वीकृत - Neyaz ansari",
+      "message": "Neyaz ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 11:56:34"
+    },
+    {
+      "id": 324,
+      "user_id": 18,
+      "title": "✅ पेमेंट स्वीकृत - Neyaz ansari",
+      "message": "Neyaz ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 11:56:34"
+    },
+    {
+      "id": 325,
+      "user_id": 19,
+      "title": "✅ पेमेंट स्वीकृत - Neyaz ansari",
+      "message": "Neyaz ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 11:56:34"
+    },
+    {
+      "id": 326,
+      "user_id": 20,
+      "title": "✅ पेमेंट स्वीकृत - Neyaz ansari",
+      "message": "Neyaz ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 11:56:34"
+    },
+    {
+      "id": 327,
+      "user_id": 21,
+      "title": "✅ पेमेंट स्वीकृत - Neyaz ansari",
+      "message": "Neyaz ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 11:56:34"
+    },
+    {
+      "id": 328,
+      "user_id": 23,
+      "title": "✅ पेमेंट स्वीकृत - Neyaz ansari",
+      "message": "Neyaz ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 11:56:34"
+    },
+    {
+      "id": 329,
+      "user_id": 24,
+      "title": "✅ पेमेंट स्वीकृत - Neyaz ansari",
+      "message": "Neyaz ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 11:56:34"
+    },
+    {
+      "id": 330,
+      "user_id": 26,
+      "title": "✅ पेमेंट स्वीकृत - Neyaz ansari",
+      "message": "Neyaz ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
+      "type": "payment_approved_broadcast",
+      "is_read": 0,
+      "created_at": "2026-12-11 11:56:34"
     }
   ],
-  "exported_at": "2026-12-11T10:51:21.824Z"
+  "exported_at": "2026-12-11T11:56:34.654Z"
 }
