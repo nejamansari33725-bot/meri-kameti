@@ -1084,7 +1084,7 @@
       "title": "✅ पेमेंट स्वीकृत (Payment Approved) - 11/2026",
       "message": "आपकी ₹500 की पेमेंट एडमिन द्वारा स्वीकृत कर दी गई है।",
       "type": "payment_approved",
-      "is_read": 0,
+      "is_read": 1,
       "created_at": "2026-11-13 13:42:37"
     },
     {
@@ -1291,7 +1291,7 @@
       "title": "✅ पेमेंट स्वीकृत - Sameer sam",
       "message": "Sameer sam की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
       "type": "payment_approved_broadcast",
-      "is_read": 0,
+      "is_read": 1,
       "created_at": "2026-12-09 12:17:39"
     },
     {
@@ -1453,7 +1453,7 @@
       "title": "✅ पेमेंट स्वीकृत - Md zabir ansari",
       "message": "Md zabir ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
       "type": "payment_approved_broadcast",
-      "is_read": 0,
+      "is_read": 1,
       "created_at": "2026-12-09 13:47:07"
     },
     {
@@ -1624,7 +1624,7 @@
       "title": "✅ पेमेंट स्वीकृत - SHAHJAD ANSARI",
       "message": "SHAHJAD ANSARI की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
       "type": "payment_approved_broadcast",
-      "is_read": 0,
+      "is_read": 1,
       "created_at": "2026-12-09 14:10:59"
     },
     {
@@ -1795,7 +1795,7 @@
       "title": "✅ पेमेंट स्वीकृत - Aashif Rock",
       "message": "Aashif Rock की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
       "type": "payment_approved_broadcast",
-      "is_read": 0,
+      "is_read": 1,
       "created_at": "2026-12-09 16:38:44"
     },
     {
@@ -1966,7 +1966,7 @@
       "title": "✅ पेमेंट स्वीकृत - Moin Ali",
       "message": "Moin Ali की ₹1000 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
       "type": "payment_approved_broadcast",
-      "is_read": 0,
+      "is_read": 1,
       "created_at": "2026-12-09 16:41:06"
     },
     {
@@ -2146,7 +2146,7 @@
       "title": "✅ पेमेंट स्वीकृत - Mujahid Ansari",
       "message": "Mujahid Ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
       "type": "payment_approved_broadcast",
-      "is_read": 0,
+      "is_read": 1,
       "created_at": "2026-12-09 17:14:56"
     },
     {
@@ -2308,7 +2308,7 @@
       "title": "✅ पेमेंट स्वीकृत - Md Daud Ansari",
       "message": "Md Daud Ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
       "type": "payment_approved_broadcast",
-      "is_read": 0,
+      "is_read": 1,
       "created_at": "2026-12-10 01:36:07"
     },
     {
@@ -2470,7 +2470,7 @@
       "title": "📢 Apna club december month payment reminder",
       "message": "Aaj last date hai payment ka kal se jo bheje ga paisa usko day/10rupees lage ga late fine",
       "type": "admin_broadcast",
-      "is_read": 0,
+      "is_read": 1,
       "created_at": "2026-12-10 04:44:03"
     },
     {
@@ -2641,7 +2641,7 @@
       "title": "✅ पेमेंट स्वीकृत - Md Sohel ansari",
       "message": "Md Sohel ansari की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
       "type": "payment_approved_broadcast",
-      "is_read": 0,
+      "is_read": 1,
       "created_at": "2026-12-10 09:12:16"
     },
     {
@@ -2686,7 +2686,7 @@
       "title": "✅ पेमेंट स्वीकृत (Payment Approved) - 12/2026",
       "message": "आपकी ₹500 की पेमेंट एडमिन द्वारा स्वीकृत कर दी गई है।",
       "type": "payment_approved",
-      "is_read": 0,
+      "is_read": 1,
       "created_at": "2026-12-10 14:42:12"
     },
     {
@@ -2983,7 +2983,7 @@
       "title": "✅ पेमेंट स्वीकृत - Kaushar",
       "message": "Kaushar की ₹500 की पेमेंट (12/2026) एडमिन द्वारा स्वीकृत हो गई है।",
       "type": "payment_approved_broadcast",
-      "is_read": 0,
+      "is_read": 1,
       "created_at": "2026-12-10 14:47:32"
     },
     {
@@ -3023,5 +3023,5 @@
       "created_at": "2026-12-10 14:48:20"
     }
   ],
-  "exported_at": "2026-12-10T14:48:20.580Z"
+  "exported_at": "2026-12-11T01:24:41.246Z"
 }
