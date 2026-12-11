@@ -351,6 +351,22 @@
       "custom_late_fine": null,
       "custom_late_fine_due": null,
       "created_at": "2026-12-01 02:03:55"
+    },
+    {
+      "id": 26,
+      "name": "Imran Ansari",
+      "phone": "7294963962",
+      "email": null,
+      "password": "$2a$10$73TbfADYF2Bpk9rBcgKaeuHseePBejQ4rBixDqBEryNzNss224/YS",
+      "role": "member",
+      "status": "pending",
+      "profile_photo": null,
+      "security_hint": null,
+      "custom_credit": null,
+      "custom_debit": null,
+      "custom_late_fine": null,
+      "custom_late_fine_due": null,
+      "created_at": "2026-12-11 03:18:56"
     }
   ],
   "payments": [
@@ -3021,7 +3037,16 @@
       "type": "ledger_update",
       "is_read": 0,
       "created_at": "2026-12-10 14:48:20"
+    },
+    {
+      "id": 230,
+      "user_id": 2,
+      "title": "👤 नया सदस्य पंजीकरण (Imran Ansari)",
+      "message": "Imran Ansari (7294963962) ने नया अकाउंट बनाया है। कृपया डैशबोर्ड से अप्रूव या रिजेक्ट करें।",
+      "type": "member_registration",
+      "is_read": 0,
+      "created_at": "2026-12-11 03:18:56"
     }
   ],
-  "exported_at": "2026-12-11T01:24:41.246Z"
+  "exported_at": "2026-12-11T03:18:56.347Z"
 }
