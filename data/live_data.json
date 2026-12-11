@@ -189,7 +189,7 @@
       "custom_credit": 500,
       "custom_debit": 0,
       "custom_late_fine": 0,
-      "custom_late_fine_due": null,
+      "custom_late_fine_due": 0,
       "created_at": "2026-11-08 10:56:03"
     },
     {
@@ -1027,20 +1027,7 @@
       "value": "https://chat.whatsapp.com/GRIBOkERb9E4nly5vDJKcG?s=cl&p=a&mlu=4&ilr=4&iam=2"
     }
   ],
-  "late_fines": [
-    {
-      "id": 1,
-      "user_id": 15,
-      "amount": 10,
-      "month": 12,
-      "year": 2026,
-      "reason": "Mahina ka paisa due hai ",
-      "status": "unpaid",
-      "payment_id": null,
-      "created_at": "2026-12-11 04:12:13",
-      "paid_at": null
-    }
-  ],
+  "late_fines": [],
   "payout_requests": [
     {
       "id": 1,
@@ -3494,15 +3481,6 @@
       "created_at": "2026-12-11 03:56:00"
     },
     {
-      "id": 272,
-      "user_id": 15,
-      "title": "⚡ लेट फाइन बकाया सूचना (Late Fine Due) - Dec 2026",
-      "message": "एडमिन द्वारा आपके खाते में ₹10 का लेट फाइन लगाया गया है (Dec 2026)। कुल लेट फाइन बकाया: ₹10। कारण: Mahina ka paisa due hai । कृपया Pay पेज पर जाकर इसे जमा करें।",
-      "type": "late_fine",
-      "is_read": 0,
-      "created_at": "2026-12-11 04:12:13"
-    },
-    {
       "id": 273,
       "user_id": 3,
       "title": "⚠️ लेट फाइन सूचना - MD Faiyaz Ansari",
@@ -4032,7 +4010,16 @@
       "type": "ledger_update",
       "is_read": 0,
       "created_at": "2026-12-11 12:20:14"
+    },
+    {
+      "id": 332,
+      "user_id": 15,
+      "title": "ℹ️ खाता हिसाब अपडेट हुआ",
+      "message": "एडमिन ने आपका खाता अपडेट किया (कुल जमा: ₹500, उठाया: ₹0)",
+      "type": "ledger_update",
+      "is_read": 0,
+      "created_at": "2026-12-11 12:20:34"
     }
   ],
-  "exported_at": "2026-12-11T12:20:14.042Z"
+  "exported_at": "2026-12-11T12:20:34.333Z"
 }
