@@ -961,6 +961,22 @@
       "admin_note": null,
       "submitted_at": "2026-12-11 04:14:47",
       "reviewed_at": "2026-12-11 04:15:07"
+    },
+    {
+      "id": 41,
+      "user_id": 4,
+      "amount": 500,
+      "late_fine": 0,
+      "repayment_amount": 0,
+      "screenshot_path": "/uploads/payment_1796986280183.jpg",
+      "reference_no": "500",
+      "note": null,
+      "month": 12,
+      "year": 2026,
+      "status": "pending",
+      "admin_note": null,
+      "submitted_at": "2026-12-11 10:51:21",
+      "reviewed_at": null
     }
   ],
   "committee_rounds": [
@@ -3827,7 +3843,16 @@
       "type": "payment_approved_broadcast",
       "is_read": 0,
       "created_at": "2026-12-11 04:15:07"
+    },
+    {
+      "id": 311,
+      "user_id": 2,
+      "title": "💰 नया पेमेंट अप्रूवल - ₹500",
+      "message": "Neyaz ansari ने 12/2026 के लिए ₹500 की पेमेंट सबमिट की है। कृपया चेक करके अप्रूव करें।",
+      "type": "payment_pending",
+      "is_read": 0,
+      "created_at": "2026-12-11 10:51:21"
     }
   ],
-  "exported_at": "2026-12-11T04:15:07.982Z"
+  "exported_at": "2026-12-11T10:51:21.824Z"
 }
