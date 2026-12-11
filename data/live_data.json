@@ -189,7 +189,7 @@
       "custom_credit": 500,
       "custom_debit": 0,
       "custom_late_fine": 0,
-      "custom_late_fine_due": 10,
+      "custom_late_fine_due": null,
       "created_at": "2026-11-08 10:56:03"
     },
     {
@@ -4023,7 +4023,16 @@
       "type": "payment_approved_broadcast",
       "is_read": 0,
       "created_at": "2026-12-11 11:56:34"
+    },
+    {
+      "id": 331,
+      "user_id": 15,
+      "title": "ℹ️ खाता हिसाब अपडेट हुआ",
+      "message": "एडमिन ने आपका खाता अपडेट किया (कुल जमा: ₹500, उठाया: ₹0)",
+      "type": "ledger_update",
+      "is_read": 0,
+      "created_at": "2026-12-11 12:20:14"
     }
   ],
-  "exported_at": "2026-12-11T11:56:34.654Z"
+  "exported_at": "2026-12-11T12:20:14.042Z"
 }
