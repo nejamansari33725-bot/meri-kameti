@@ -189,7 +189,7 @@
       "custom_credit": 500,
       "custom_debit": 0,
       "custom_late_fine": 0,
-      "custom_late_fine_due": 0,
+      "custom_late_fine_due": 10,
       "created_at": "2026-11-08 10:56:03"
     },
     {
@@ -995,7 +995,20 @@
       "value": "https://chat.whatsapp.com/GRIBOkERb9E4nly5vDJKcG?s=cl&p=a&mlu=4&ilr=4&iam=2"
     }
   ],
-  "late_fines": [],
+  "late_fines": [
+    {
+      "id": 1,
+      "user_id": 15,
+      "amount": 10,
+      "month": 12,
+      "year": 2026,
+      "reason": "Mahina ka paisa due hai ",
+      "status": "unpaid",
+      "payment_id": null,
+      "created_at": "2026-12-11 04:12:13",
+      "paid_at": null
+    }
+  ],
   "payout_requests": [
     {
       "id": 1,
@@ -3447,7 +3460,178 @@
       "type": "payment_approved_broadcast",
       "is_read": 0,
       "created_at": "2026-12-11 03:56:00"
+    },
+    {
+      "id": 272,
+      "user_id": 15,
+      "title": "⚡ लेट फाइन बकाया सूचना (Late Fine Due) - Dec 2026",
+      "message": "एडमिन द्वारा आपके खाते में ₹10 का लेट फाइन लगाया गया है (Dec 2026)। कुल लेट फाइन बकाया: ₹10। कारण: Mahina ka paisa due hai । कृपया Pay पेज पर जाकर इसे जमा करें।",
+      "type": "late_fine",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:12:13"
+    },
+    {
+      "id": 273,
+      "user_id": 3,
+      "title": "⚠️ लेट फाइन सूचना - MD Faiyaz Ansari",
+      "message": "एडमिन द्वारा MD Faiyaz Ansari पर ₹10 का लेट फाइन लगाया गया है (Dec 2026)। कारण: Mahina ka paisa due hai ।",
+      "type": "late_fine_notice",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:12:13"
+    },
+    {
+      "id": 274,
+      "user_id": 4,
+      "title": "⚠️ लेट फाइन सूचना - MD Faiyaz Ansari",
+      "message": "एडमिन द्वारा MD Faiyaz Ansari पर ₹10 का लेट फाइन लगाया गया है (Dec 2026)। कारण: Mahina ka paisa due hai ।",
+      "type": "late_fine_notice",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:12:13"
+    },
+    {
+      "id": 275,
+      "user_id": 6,
+      "title": "⚠️ लेट फाइन सूचना - MD Faiyaz Ansari",
+      "message": "एडमिन द्वारा MD Faiyaz Ansari पर ₹10 का लेट फाइन लगाया गया है (Dec 2026)। कारण: Mahina ka paisa due hai ।",
+      "type": "late_fine_notice",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:12:13"
+    },
+    {
+      "id": 276,
+      "user_id": 7,
+      "title": "⚠️ लेट फाइन सूचना - MD Faiyaz Ansari",
+      "message": "एडमिन द्वारा MD Faiyaz Ansari पर ₹10 का लेट फाइन लगाया गया है (Dec 2026)। कारण: Mahina ka paisa due hai ।",
+      "type": "late_fine_notice",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:12:13"
+    },
+    {
+      "id": 277,
+      "user_id": 8,
+      "title": "⚠️ लेट फाइन सूचना - MD Faiyaz Ansari",
+      "message": "एडमिन द्वारा MD Faiyaz Ansari पर ₹10 का लेट फाइन लगाया गया है (Dec 2026)। कारण: Mahina ka paisa due hai ।",
+      "type": "late_fine_notice",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:12:13"
+    },
+    {
+      "id": 278,
+      "user_id": 9,
+      "title": "⚠️ लेट फाइन सूचना - MD Faiyaz Ansari",
+      "message": "एडमिन द्वारा MD Faiyaz Ansari पर ₹10 का लेट फाइन लगाया गया है (Dec 2026)। कारण: Mahina ka paisa due hai ।",
+      "type": "late_fine_notice",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:12:13"
+    },
+    {
+      "id": 279,
+      "user_id": 11,
+      "title": "⚠️ लेट फाइन सूचना - MD Faiyaz Ansari",
+      "message": "एडमिन द्वारा MD Faiyaz Ansari पर ₹10 का लेट फाइन लगाया गया है (Dec 2026)। कारण: Mahina ka paisa due hai ।",
+      "type": "late_fine_notice",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:12:13"
+    },
+    {
+      "id": 280,
+      "user_id": 12,
+      "title": "⚠️ लेट फाइन सूचना - MD Faiyaz Ansari",
+      "message": "एडमिन द्वारा MD Faiyaz Ansari पर ₹10 का लेट फाइन लगाया गया है (Dec 2026)। कारण: Mahina ka paisa due hai ।",
+      "type": "late_fine_notice",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:12:13"
+    },
+    {
+      "id": 281,
+      "user_id": 13,
+      "title": "⚠️ लेट फाइन सूचना - MD Faiyaz Ansari",
+      "message": "एडमिन द्वारा MD Faiyaz Ansari पर ₹10 का लेट फाइन लगाया गया है (Dec 2026)। कारण: Mahina ka paisa due hai ।",
+      "type": "late_fine_notice",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:12:13"
+    },
+    {
+      "id": 282,
+      "user_id": 14,
+      "title": "⚠️ लेट फाइन सूचना - MD Faiyaz Ansari",
+      "message": "एडमिन द्वारा MD Faiyaz Ansari पर ₹10 का लेट फाइन लगाया गया है (Dec 2026)। कारण: Mahina ka paisa due hai ।",
+      "type": "late_fine_notice",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:12:13"
+    },
+    {
+      "id": 283,
+      "user_id": 16,
+      "title": "⚠️ लेट फाइन सूचना - MD Faiyaz Ansari",
+      "message": "एडमिन द्वारा MD Faiyaz Ansari पर ₹10 का लेट फाइन लगाया गया है (Dec 2026)। कारण: Mahina ka paisa due hai ।",
+      "type": "late_fine_notice",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:12:13"
+    },
+    {
+      "id": 284,
+      "user_id": 18,
+      "title": "⚠️ लेट फाइन सूचना - MD Faiyaz Ansari",
+      "message": "एडमिन द्वारा MD Faiyaz Ansari पर ₹10 का लेट फाइन लगाया गया है (Dec 2026)। कारण: Mahina ka paisa due hai ।",
+      "type": "late_fine_notice",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:12:13"
+    },
+    {
+      "id": 285,
+      "user_id": 19,
+      "title": "⚠️ लेट फाइन सूचना - MD Faiyaz Ansari",
+      "message": "एडमिन द्वारा MD Faiyaz Ansari पर ₹10 का लेट फाइन लगाया गया है (Dec 2026)। कारण: Mahina ka paisa due hai ।",
+      "type": "late_fine_notice",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:12:13"
+    },
+    {
+      "id": 286,
+      "user_id": 20,
+      "title": "⚠️ लेट फाइन सूचना - MD Faiyaz Ansari",
+      "message": "एडमिन द्वारा MD Faiyaz Ansari पर ₹10 का लेट फाइन लगाया गया है (Dec 2026)। कारण: Mahina ka paisa due hai ।",
+      "type": "late_fine_notice",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:12:13"
+    },
+    {
+      "id": 287,
+      "user_id": 21,
+      "title": "⚠️ लेट फाइन सूचना - MD Faiyaz Ansari",
+      "message": "एडमिन द्वारा MD Faiyaz Ansari पर ₹10 का लेट फाइन लगाया गया है (Dec 2026)। कारण: Mahina ka paisa due hai ।",
+      "type": "late_fine_notice",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:12:13"
+    },
+    {
+      "id": 288,
+      "user_id": 23,
+      "title": "⚠️ लेट फाइन सूचना - MD Faiyaz Ansari",
+      "message": "एडमिन द्वारा MD Faiyaz Ansari पर ₹10 का लेट फाइन लगाया गया है (Dec 2026)। कारण: Mahina ka paisa due hai ।",
+      "type": "late_fine_notice",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:12:13"
+    },
+    {
+      "id": 289,
+      "user_id": 24,
+      "title": "⚠️ लेट फाइन सूचना - MD Faiyaz Ansari",
+      "message": "एडमिन द्वारा MD Faiyaz Ansari पर ₹10 का लेट फाइन लगाया गया है (Dec 2026)। कारण: Mahina ka paisa due hai ।",
+      "type": "late_fine_notice",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:12:13"
+    },
+    {
+      "id": 290,
+      "user_id": 26,
+      "title": "⚠️ लेट फाइन सूचना - MD Faiyaz Ansari",
+      "message": "एडमिन द्वारा MD Faiyaz Ansari पर ₹10 का लेट फाइन लगाया गया है (Dec 2026)। कारण: Mahina ka paisa due hai ।",
+      "type": "late_fine_notice",
+      "is_read": 0,
+      "created_at": "2026-12-11 04:12:13"
     }
   ],
-  "exported_at": "2026-12-11T04:10:18.677Z"
+  "exported_at": "2026-12-11T04:12:13.233Z"
 }
