@@ -999,6 +999,16 @@
       "payout_amount": 10000,
       "notes": null,
       "created_at": "2026-11-15 08:26:16"
+    },
+    {
+      "id": 3,
+      "month": 12,
+      "year": 2026,
+      "winner_user_id": 19,
+      "total_collected": 11000,
+      "payout_amount": 11000,
+      "notes": null,
+      "created_at": "2026-12-11 13:22:09"
     }
   ],
   "settings": [
@@ -4028,7 +4038,187 @@
       "type": "ledger_update",
       "is_read": 0,
       "created_at": "2026-12-11 12:48:31"
+    },
+    {
+      "id": 334,
+      "user_id": 2,
+      "title": "🏆 कमिटी विनर घोषित - Dec 2026",
+      "message": "Md zabir ansari को Dec 2026 की कमिटी (₹11000) का विनर चुना गया है।",
+      "type": "winner_announced",
+      "is_read": 0,
+      "created_at": "2026-12-11 13:22:09"
+    },
+    {
+      "id": 335,
+      "user_id": 3,
+      "title": "🏆 कमिटी विनर घोषित - Dec 2026",
+      "message": "Md zabir ansari को Dec 2026 की कमिटी (₹11000) का विनर चुना गया है।",
+      "type": "winner_announced",
+      "is_read": 0,
+      "created_at": "2026-12-11 13:22:09"
+    },
+    {
+      "id": 336,
+      "user_id": 4,
+      "title": "🏆 कमिटी विनर घोषित - Dec 2026",
+      "message": "Md zabir ansari को Dec 2026 की कमिटी (₹11000) का विनर चुना गया है।",
+      "type": "winner_announced",
+      "is_read": 0,
+      "created_at": "2026-12-11 13:22:09"
+    },
+    {
+      "id": 337,
+      "user_id": 6,
+      "title": "🏆 कमिटी विनर घोषित - Dec 2026",
+      "message": "Md zabir ansari को Dec 2026 की कमिटी (₹11000) का विनर चुना गया है।",
+      "type": "winner_announced",
+      "is_read": 0,
+      "created_at": "2026-12-11 13:22:09"
+    },
+    {
+      "id": 338,
+      "user_id": 7,
+      "title": "🏆 कमिटी विनर घोषित - Dec 2026",
+      "message": "Md zabir ansari को Dec 2026 की कमिटी (₹11000) का विनर चुना गया है।",
+      "type": "winner_announced",
+      "is_read": 0,
+      "created_at": "2026-12-11 13:22:09"
+    },
+    {
+      "id": 339,
+      "user_id": 8,
+      "title": "🏆 कमिटी विनर घोषित - Dec 2026",
+      "message": "Md zabir ansari को Dec 2026 की कमिटी (₹11000) का विनर चुना गया है।",
+      "type": "winner_announced",
+      "is_read": 0,
+      "created_at": "2026-12-11 13:22:09"
+    },
+    {
+      "id": 340,
+      "user_id": 9,
+      "title": "🏆 कमिटी विनर घोषित - Dec 2026",
+      "message": "Md zabir ansari को Dec 2026 की कमिटी (₹11000) का विनर चुना गया है।",
+      "type": "winner_announced",
+      "is_read": 0,
+      "created_at": "2026-12-11 13:22:09"
+    },
+    {
+      "id": 341,
+      "user_id": 11,
+      "title": "🏆 कमिटी विनर घोषित - Dec 2026",
+      "message": "Md zabir ansari को Dec 2026 की कमिटी (₹11000) का विनर चुना गया है।",
+      "type": "winner_announced",
+      "is_read": 0,
+      "created_at": "2026-12-11 13:22:09"
+    },
+    {
+      "id": 342,
+      "user_id": 12,
+      "title": "🏆 कमिटी विनर घोषित - Dec 2026",
+      "message": "Md zabir ansari को Dec 2026 की कमिटी (₹11000) का विनर चुना गया है।",
+      "type": "winner_announced",
+      "is_read": 0,
+      "created_at": "2026-12-11 13:22:09"
+    },
+    {
+      "id": 343,
+      "user_id": 13,
+      "title": "🏆 कमिटी विनर घोषित - Dec 2026",
+      "message": "Md zabir ansari को Dec 2026 की कमिटी (₹11000) का विनर चुना गया है।",
+      "type": "winner_announced",
+      "is_read": 0,
+      "created_at": "2026-12-11 13:22:09"
+    },
+    {
+      "id": 344,
+      "user_id": 14,
+      "title": "🏆 कमिटी विनर घोषित - Dec 2026",
+      "message": "Md zabir ansari को Dec 2026 की कमिटी (₹11000) का विनर चुना गया है।",
+      "type": "winner_announced",
+      "is_read": 0,
+      "created_at": "2026-12-11 13:22:09"
+    },
+    {
+      "id": 345,
+      "user_id": 15,
+      "title": "🏆 कमिटी विनर घोषित - Dec 2026",
+      "message": "Md zabir ansari को Dec 2026 की कमिटी (₹11000) का विनर चुना गया है।",
+      "type": "winner_announced",
+      "is_read": 0,
+      "created_at": "2026-12-11 13:22:09"
+    },
+    {
+      "id": 346,
+      "user_id": 16,
+      "title": "🏆 कमिटी विनर घोषित - Dec 2026",
+      "message": "Md zabir ansari को Dec 2026 की कमिटी (₹11000) का विनर चुना गया है।",
+      "type": "winner_announced",
+      "is_read": 0,
+      "created_at": "2026-12-11 13:22:09"
+    },
+    {
+      "id": 347,
+      "user_id": 18,
+      "title": "🏆 कमिटी विनर घोषित - Dec 2026",
+      "message": "Md zabir ansari को Dec 2026 की कमिटी (₹11000) का विनर चुना गया है।",
+      "type": "winner_announced",
+      "is_read": 0,
+      "created_at": "2026-12-11 13:22:09"
+    },
+    {
+      "id": 348,
+      "user_id": 19,
+      "title": "🏆 बधाई हो! आप Dec 2026 के विनर बने!",
+      "message": "आपको Dec 2026 की कमिटी (₹11000) का विनर चुना गया है।",
+      "type": "winner_announced",
+      "is_read": 0,
+      "created_at": "2026-12-11 13:22:09"
+    },
+    {
+      "id": 349,
+      "user_id": 20,
+      "title": "🏆 कमिटी विनर घोषित - Dec 2026",
+      "message": "Md zabir ansari को Dec 2026 की कमिटी (₹11000) का विनर चुना गया है।",
+      "type": "winner_announced",
+      "is_read": 0,
+      "created_at": "2026-12-11 13:22:09"
+    },
+    {
+      "id": 350,
+      "user_id": 21,
+      "title": "🏆 कमिटी विनर घोषित - Dec 2026",
+      "message": "Md zabir ansari को Dec 2026 की कमिटी (₹11000) का विनर चुना गया है।",
+      "type": "winner_announced",
+      "is_read": 0,
+      "created_at": "2026-12-11 13:22:09"
+    },
+    {
+      "id": 351,
+      "user_id": 23,
+      "title": "🏆 कमिटी विनर घोषित - Dec 2026",
+      "message": "Md zabir ansari को Dec 2026 की कमिटी (₹11000) का विनर चुना गया है।",
+      "type": "winner_announced",
+      "is_read": 0,
+      "created_at": "2026-12-11 13:22:09"
+    },
+    {
+      "id": 352,
+      "user_id": 24,
+      "title": "🏆 कमिटी विनर घोषित - Dec 2026",
+      "message": "Md zabir ansari को Dec 2026 की कमिटी (₹11000) का विनर चुना गया है।",
+      "type": "winner_announced",
+      "is_read": 0,
+      "created_at": "2026-12-11 13:22:09"
+    },
+    {
+      "id": 353,
+      "user_id": 26,
+      "title": "🏆 कमिटी विनर घोषित - Dec 2026",
+      "message": "Md zabir ansari को Dec 2026 की कमिटी (₹11000) का विनर चुना गया है।",
+      "type": "winner_announced",
+      "is_read": 0,
+      "created_at": "2026-12-11 13:22:09"
     }
   ],
-  "exported_at": "2026-12-11T12:48:31.437Z"
+  "exported_at": "2026-12-11T13:22:09.693Z"
 }
