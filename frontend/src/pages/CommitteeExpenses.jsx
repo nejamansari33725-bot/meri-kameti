@@ -236,13 +236,13 @@ export default function CommitteeExpenses() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="खर्च खोजें (नाम या नोट से)..."
-            className="input-field flex-1"
+            className="input flex-1"
           />
           <input
             type="month"
             value={monthFilter}
             onChange={(e) => setMonthFilter(e.target.value)}
-            className="input-field sm:w-48"
+            className="input sm:w-48"
           />
           {(search || monthFilter) && (
             <button
@@ -381,7 +381,7 @@ export default function CommitteeExpenses() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="जैसे: रजिस्टर और पेन, चाय-नाश्ता, टेंट किराया..."
-                  className="input-field w-full"
+                  className="input"
                 />
               </div>
 
@@ -398,7 +398,7 @@ export default function CommitteeExpenses() {
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     placeholder="500"
-                    className="input-field w-full"
+                    className="input"
                   />
                 </div>
                 <div>
@@ -410,7 +410,7 @@ export default function CommitteeExpenses() {
                     required
                     value={expenseDate}
                     onChange={(e) => setExpenseDate(e.target.value)}
-                    className="input-field w-full"
+                    className="input"
                   />
                 </div>
               </div>
@@ -424,7 +424,7 @@ export default function CommitteeExpenses() {
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="कोई अतिरिक्त जानकारी हो तो लिखें..."
-                  className="input-field w-full"
+                  className="input"
                 />
               </div>
 
