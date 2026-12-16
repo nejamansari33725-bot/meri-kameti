@@ -10,6 +10,7 @@ import MemberDashboard from './pages/member/Dashboard'
 import SubmitPayment from './pages/member/SubmitPayment'
 import PaymentHistory from './pages/member/PaymentHistory'
 import KhataLedger from './pages/KhataLedger'
+import CommitteeExpenses from './pages/CommitteeExpenses'
 import AdminDashboard from './pages/admin/AdminDashboard'
 import Approvals from './pages/admin/Approvals'
 import Members from './pages/admin/Members'
@@ -35,6 +36,7 @@ function AppRoutes() {
           <Route path="/pay" element={<ProtectedRoute><SubmitPayment /></ProtectedRoute>} />
           <Route path="/history" element={<ProtectedRoute><PaymentHistory /></ProtectedRoute>} />
           <Route path="/ledger" element={<ProtectedRoute><KhataLedger /></ProtectedRoute>} />
+          <Route path="/expenses" element={<ProtectedRoute><CommitteeExpenses /></ProtectedRoute>} />
 
           {/* Admin routes */}
           <Route path="/admin" element={<ProtectedRoute adminOnly><AdminDashboard /></ProtectedRoute>} />

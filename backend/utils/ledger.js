@@ -71,18 +71,30 @@ function getMembersWithLedger(db) {
   `).all();
 }
 
-function calculateOverallTotals(members) {
+function calculateOverallTotals(members, db = null) {
   const overallTotalCredit = members.reduce((sum, m) => sum + (parseFloat(m.total_credit) || 0), 0);
   const overallTotalLateFine = members.reduce((sum, m) => sum + (parseFloat(m.total_late_fine) || 0), 0);
   const overallTotalLateFineDue = members.reduce((sum, m) => sum + (parseFloat(m.late_fine_due) || 0), 0);
   const overallTotalDebit = members.reduce((sum, m) => sum + (parseFloat(m.total_debit) || 0), 0);
-  const overallNetBalance = (overallTotalCredit + overallTotalLateFine) - overallTotalDebit;
+
+  let overallTotalExpense = 0;
+  if (db) {
+    try {
+      const expRow = db.prepare('SELECT COALESCE(SUM(amount), 0) as total FROM committee_expenses').get();
+      overallTotalExpense = parseFloat(expRow?.total) || 0;
+    } catch (err) {
+      overallTotalExpense = 0;
+    }
+  }
+
+  const overallNetBalance = (overallTotalCredit + overallTotalLateFine) - overallTotalDebit - overallTotalExpense;
 
   return {
     overallTotalCredit,
     overallTotalLateFine,
     overallTotalLateFineDue,
     overallTotalDebit,
+    overallTotalExpense,
     overallNetBalance
   };
 }

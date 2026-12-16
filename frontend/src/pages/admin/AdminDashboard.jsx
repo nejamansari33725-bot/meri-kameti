@@ -622,10 +622,15 @@ export default function AdminDashboard() {
             <div className="text-3xl font-black text-indigo-700 mt-2">
               ₹ {summary.overallNetBalance?.toLocaleString('en-IN') || 0}
             </div>
-            <div className="text-xs text-indigo-600 font-medium mt-1 flex items-center gap-1">
+            <div className="text-xs text-indigo-600 font-medium mt-1 flex flex-wrap items-center gap-1">
               {summary.overallTotalLateFine > 0 && `(लेट फाइन: ₹${summary.overallTotalLateFine}) • `}
+              {summary.overallTotalExpense > 0 && `खर्च: ₹${summary.overallTotalExpense?.toLocaleString('en-IN')} • `}
               <Link to="/admin/ledger" className="underline font-bold hover:text-indigo-900">
-                खाता बही देखें →
+                खाता बही →
+              </Link>
+              <span>•</span>
+              <Link to="/expenses" className="underline font-bold text-rose-600 hover:text-rose-800">
+                कमिटी खर्च →
               </Link>
             </div>
           </div>
@@ -668,7 +673,7 @@ export default function AdminDashboard() {
         <h2 className="text-sm font-extrabold text-slate-800 uppercase tracking-wider mb-3">
           ⚡ त्वरित एक्शन (Quick Actions)
         </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
           <Link to="/admin/approvals" className="card p-4 text-center card-hover group border-amber-200/80 bg-amber-50/30">
             <div className="text-2xl group-hover:scale-110 transition-transform">✅</div>
             <div className="text-xs font-bold text-slate-900 mt-2">पेमेंट अप्रूव</div>
@@ -683,6 +688,12 @@ export default function AdminDashboard() {
             <div className="text-2xl group-hover:scale-110 transition-transform">📖</div>
             <div className="text-xs font-bold text-slate-900 mt-2">खाता बही</div>
             <span className="text-[10px] text-emerald-700 font-medium">Credit/Debit</span>
+          </Link>
+
+          <Link to="/expenses" className="card p-4 text-center card-hover group border-rose-200/80 bg-rose-50/30">
+            <div className="text-2xl group-hover:scale-110 transition-transform">🧾</div>
+            <div className="text-xs font-bold text-slate-900 mt-2">कमिटी खर्च</div>
+            <span className="text-[10px] text-rose-700 font-medium">Add / View</span>
           </Link>
 
           <Link to="/pay" className="card p-4 text-center card-hover group border-teal-200/80 bg-teal-50/30">

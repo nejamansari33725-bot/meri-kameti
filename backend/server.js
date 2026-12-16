@@ -88,6 +88,7 @@ const committeeRoutes = require('./routes/committee');
 const reportRoutes = require('./routes/reports');
 const settingRoutes = require('./routes/settings');
 const notificationRoutes = require('./routes/notifications');
+const expenseRoutes = require('./routes/expenses');
 
 // Mount routes with BOTH '/api/xyz' and '/xyz' to handle any Vercel rewrite variation
 app.use('/api/auth', authRoutes);
@@ -110,6 +111,9 @@ app.use('/settings', settingRoutes);
 
 app.use('/api/notifications', notificationRoutes);
 app.use('/notifications', notificationRoutes);
+
+app.use('/api/expenses', expenseRoutes);
+app.use('/expenses', expenseRoutes);
 
 // Health check
 app.get(['/api/health', '/health'], (req, res) => {

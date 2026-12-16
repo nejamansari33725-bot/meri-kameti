@@ -201,6 +201,12 @@ export default function MemberDashboard() {
               <span>📖</span> सबका खाता बही / Khata
             </Link>
             <Link
+              to="/expenses"
+              className="bg-slate-700/80 hover:bg-slate-700 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all flex items-center gap-2 border border-slate-600"
+            >
+              <span>💸</span> कमिटी खर्च / Expenses
+            </Link>
+            <Link
               to="/profile"
               className="bg-slate-700/80 hover:bg-slate-700 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all flex items-center gap-2 border border-slate-600"
             >
@@ -544,7 +550,7 @@ export default function MemberDashboard() {
 
       {/* Committee Overall Summary */}
       {summary && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
           <div className="card text-center border border-slate-100 shadow-sm">
             <div className="text-xl sm:text-2xl font-black text-emerald-700">₹ {summary.overallTotalCredit?.toLocaleString('en-IN') || 0}</div>
             <div className="text-[11px] font-bold text-slate-500 mt-1 uppercase tracking-wide">🟢 कुल जमा / Total Credit</div>
@@ -552,6 +558,14 @@ export default function MemberDashboard() {
           <div className="card text-center border border-slate-100 shadow-sm">
             <div className="text-xl sm:text-2xl font-black text-rose-600">₹ {summary.overallTotalDebit?.toLocaleString('en-IN') || 0}</div>
             <div className="text-[11px] font-bold text-slate-500 mt-1 uppercase tracking-wide">🔴 कुल भुगतान / Total Debit</div>
+          </div>
+          <Link to="/expenses" className="card text-center border border-orange-100 shadow-sm hover:border-orange-300 transition-colors block">
+            <div className="text-xl sm:text-2xl font-black text-orange-600">₹ {summary.overallTotalExpense?.toLocaleString('en-IN') || 0}</div>
+            <div className="text-[11px] font-bold text-slate-500 mt-1 uppercase tracking-wide">💸 कमिटी खर्च / Expense</div>
+          </Link>
+          <div className="card text-center border border-indigo-100 shadow-sm">
+            <div className="text-xl sm:text-2xl font-black text-indigo-700">₹ {summary.overallNetBalance?.toLocaleString('en-IN') || 0}</div>
+            <div className="text-[11px] font-bold text-slate-500 mt-1 uppercase tracking-wide">💼 तिजोरी शेष / Net</div>
           </div>
           <div className="card text-center border border-slate-100 shadow-sm">
             <div className="text-xl sm:text-2xl font-black text-blue-600">{summary.paidMembers}/{summary.totalMembers}</div>

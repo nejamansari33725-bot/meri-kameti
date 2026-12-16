@@ -317,6 +317,7 @@ function dumpDatabaseToJSON() {
     late_fines: wrapper.prepare('SELECT * FROM late_fines').all(),
     payout_requests: wrapper.prepare('SELECT * FROM payout_requests').all(),
     notifications: wrapper.prepare('SELECT * FROM notifications').all(),
+    committee_expenses: wrapper.prepare('SELECT * FROM committee_expenses').all(),
     exported_at: new Date().toISOString()
   };
 }
@@ -422,6 +423,18 @@ function createSchema() {
       used INTEGER DEFAULT 0,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
+
+    CREATE TABLE IF NOT EXISTS committee_expenses (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      amount REAL NOT NULL,
+      expense_date TEXT NOT NULL,
+      note TEXT,
+      receipt_path TEXT,
+      created_by INTEGER,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (created_by) REFERENCES users(id)
+    );
   `);
 }
 
@@ -430,6 +443,7 @@ function populateTables(data) {
 
   db.exec('BEGIN TRANSACTION;');
   try {
+    if (Array.isArray(data.committee_expenses)) db.exec('DELETE FROM committee_expenses;');
     if (Array.isArray(data.notifications)) db.exec('DELETE FROM notifications;');
     if (Array.isArray(data.payout_requests)) db.exec('DELETE FROM payout_requests;');
     if (Array.isArray(data.late_fines)) db.exec('DELETE FROM late_fines;');
@@ -563,6 +577,24 @@ function populateTables(data) {
           n.type || 'info',
           n.is_read || 0,
           n.created_at || new Date().toISOString()
+        ]);
+      }
+    }
+
+    if (Array.isArray(data.committee_expenses)) {
+      for (const ex of data.committee_expenses) {
+        wrapper.prepare(`
+          INSERT OR REPLACE INTO committee_expenses (id, title, amount, expense_date, note, receipt_path, created_by, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        `)._runRaw([
+          ex.id,
+          ex.title,
+          ex.amount || 0,
+          ex.expense_date || new Date().toISOString().slice(0, 10),
+          ex.note || null,
+          ex.receipt_path || null,
+          ex.created_by || null,
+          ex.created_at || new Date().toISOString()
         ]);
       }
     }

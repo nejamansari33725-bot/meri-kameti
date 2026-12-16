@@ -59,10 +59,10 @@ router.get('/summary', authMiddleware, (req, res) => {
     WHERE month = ? AND year = ? AND status = 'approved'
   `).get(month, year);
 
-  // Lifetime Overall Credit, Late Fine, Debit, Net Balance
-  // Accurately reflects member ledger adjustments (custom_credit, custom_debit, custom_late_fine)
+  // Lifetime Overall Credit, Late Fine, Debit, Expense, Net Balance
+  // Accurately reflects member ledger adjustments (custom_credit, custom_debit, custom_late_fine) & committee expenses
   const members = getMembersWithLedger(db);
-  const totals = calculateOverallTotals(members);
+  const totals = calculateOverallTotals(members, db);
 
   res.json({
     data: {
@@ -77,6 +77,7 @@ router.get('/summary', authMiddleware, (req, res) => {
       overallTotalLateFine: totals.overallTotalLateFine,
       overallTotalLateFineDue: totals.overallTotalLateFineDue,
       overallTotalDebit: totals.overallTotalDebit,
+      overallTotalExpense: totals.overallTotalExpense,
       overallNetBalance: totals.overallNetBalance
     }
   });

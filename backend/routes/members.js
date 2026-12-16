@@ -62,11 +62,12 @@ router.put('/:id/reject-registration', authMiddleware, adminOnly, (req, res) => 
 // Dedicated Khata / Ledger summary of all members (Overall Total Credit, Debit, Late Fine)
 router.get('/ledger', authMiddleware, (req, res) => {
   const members = getMembersWithLedger(db);
-  const totals = calculateOverallTotals(members);
+  const totals = calculateOverallTotals(members, db);
   const totalCreditAll = totals.overallTotalCredit;
   const totalLateFineAll = totals.overallTotalLateFine;
   const totalLateFineDueAll = totals.overallTotalLateFineDue;
   const totalDebitAll = totals.overallTotalDebit;
+  const totalExpenseAll = totals.overallTotalExpense;
   const netBalanceAll = totals.overallNetBalance;
 
   // Get chronological feed of recent transactions (Approved Deposits + Winner Payouts)
@@ -114,7 +115,31 @@ router.get('/ledger', authMiddleware, (req, res) => {
     LIMIT 40
   `).all();
 
-  const recentTransactions = [...approvedPayments, ...winnerPayouts]
+  let expenseEntries = [];
+  try {
+    expenseEntries = db.prepare(`
+      SELECT
+        ce.id,
+        0 as user_id,
+        ce.title as member_name,
+        '' as member_phone,
+        'expense' as type,
+        '💸 कमिटी खर्च (Expense)' as type_label,
+        ce.amount,
+        0 as late_fine,
+        0 as month,
+        0 as year,
+        ce.note as reference_no,
+        ce.expense_date as date,
+        ce.receipt_path,
+        'paid' as status
+      FROM committee_expenses ce
+      ORDER BY ce.expense_date DESC, ce.id DESC
+      LIMIT 40
+    `).all();
+  } catch (e) {}
+
+  const recentTransactions = [...approvedPayments, ...winnerPayouts, ...expenseEntries]
     .sort((a, b) => new Date(b.date) - new Date(a.date))
     .slice(0, 40);
 
@@ -125,6 +150,7 @@ router.get('/ledger', authMiddleware, (req, res) => {
         total_late_fine: totalLateFineAll,
         total_late_fine_due: totalLateFineDueAll,
         total_debit: totalDebitAll,
+        total_expense: totalExpenseAll,
         net_balance: netBalanceAll,
         total_members: members.length
       },

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import api, { getImageUrl } from '../api/axios'
 
 const MONTH_NAMES = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -42,7 +43,7 @@ export default function KhataLedger() {
     )
   }
 
-  const summary = data?.summary || { total_credit: 0, total_late_fine: 0, total_debit: 0, net_balance: 0, total_members: 0 }
+  const summary = data?.summary || { total_credit: 0, total_late_fine: 0, total_debit: 0, total_expense: 0, net_balance: 0, total_members: 0 }
   const members = data?.members || []
   const transactions = data?.recentTransactions || []
 
@@ -73,8 +74,8 @@ export default function KhataLedger() {
         </div>
       </div>
 
-      {/* Highlights: Total Credit, Total Late Fine, Total Debit, Net Balance */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+      {/* Highlights: Total Credit, Total Late Fine, Total Debit, Committee Expenses, Net Balance */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
         {/* Total Credit */}
         <div className="card bg-gradient-to-br from-green-50 to-emerald-50 border-green-200">
           <div className="flex items-center justify-between">
@@ -131,6 +132,20 @@ export default function KhataLedger() {
           </p>
         </div>
 
+        {/* Committee Expenses */}
+        <Link to="/expenses" className="card bg-gradient-to-br from-orange-50 to-rose-50 border-orange-200 hover:shadow-md transition-all block">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-orange-900 uppercase tracking-wider">कमिटी खर्च (Expense)</span>
+            <span className="text-xl">💸</span>
+          </div>
+          <div className="text-2xl font-extrabold text-orange-700 mt-2">
+            ₹ {(summary.total_expense || 0).toLocaleString('en-IN')}
+          </div>
+          <p className="text-[10px] text-orange-700 mt-1 underline">
+            कमिटी खर्च सूची देखें →
+          </p>
+        </Link>
+
         {/* Net Fund Balance */}
         <div className={`card ${
           summary.net_balance >= 0 
@@ -145,7 +160,7 @@ export default function KhataLedger() {
             ₹ {summary.net_balance?.toLocaleString('en-IN')}
           </div>
           <p className="text-[10px] text-gray-500 mt-1">
-            (जमा + लेट फाइन) - उठाया
+            (जमा + लेट फाइन) - (उठाया + खर्च)
           </p>
         </div>
 
@@ -327,18 +342,28 @@ export default function KhataLedger() {
                   <div key={`${t.type}-${t.id}`} className="py-3 px-2 flex flex-wrap items-center justify-between gap-3 hover:bg-gray-50 rounded-lg">
                     <div className="flex items-center gap-3">
                       <div className={`w-10 h-10 rounded-full flex items-center justify-center text-lg ${
-                        t.type === 'credit' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                        t.type === 'credit' ? 'bg-green-100 text-green-700' : t.type === 'expense' ? 'bg-orange-100 text-orange-700' : 'bg-red-100 text-red-700'
                       }`}>
-                        {t.type === 'credit' ? '⬇️' : '⬆️'}
+                        {t.type === 'credit' ? '⬇️' : t.type === 'expense' ? '💸' : '⬆️'}
                       </div>
                       <div>
                         <div className="font-semibold text-gray-900 flex items-center gap-2">
                           {t.member_name}
-                          <span className="text-xs text-gray-400 font-mono">({t.member_phone})</span>
+                          {t.member_phone && <span className="text-xs text-gray-400 font-mono">({t.member_phone})</span>}
                         </div>
                         <div className="text-xs text-gray-500">
-                          {t.type_label} &nbsp;•&nbsp; महीना: {MONTH_NAMES[t.month]} {t.year}
-                          {t.reference_no && ` • Ref: ${t.reference_no}`}
+                          {t.type_label}
+                          {t.type === 'expense' ? (
+                            <>
+                              {' '}• तारीख: {t.date}
+                              {t.reference_no && ` • नोट: ${t.reference_no}`}
+                            </>
+                          ) : (
+                            <>
+                              {' '}• महीना: {MONTH_NAMES[t.month]} {t.year}
+                              {t.reference_no && ` • Ref: ${t.reference_no}`}
+                            </>
+                          )}
                           {t.late_fine > 0 && <span className="ml-2 text-amber-700 font-bold">(लेट फाइन: ₹{t.late_fine})</span>}
                         </div>
                       </div>

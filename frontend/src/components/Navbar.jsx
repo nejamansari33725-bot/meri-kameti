@@ -42,6 +42,7 @@ export default function Navbar() {
     { to: '/pay', label: '💰 पेमेंट करें / Pay' },
     { to: '/history', label: '📋 मेरी पेमेंट्स / My Payments' },
     { to: '/ledger', label: '📖 खाता बही / Khata' },
+    { to: '/expenses', label: '💸 कमिटी खर्च / Expenses' },
     { to: '/profile', label: '👤 प्रोफ़ाइल / Profile' },
   ]
 
@@ -49,6 +50,7 @@ export default function Navbar() {
     { to: '/admin', label: '🏠 डैशबोर्ड / Dashboard' },
     { to: '/admin/approvals', label: '✅ अप्रूवल्स / Approvals', badge: pendingCount > 0 ? pendingCount : null },
     { to: '/admin/ledger', label: '📖 खाता बही / Khata' },
+    { to: '/expenses', label: '💸 कमिटी खर्च / Expenses' },
     { to: '/pay', label: '💰 अपनी किश्त / My Pay' },
     { to: '/admin/members', label: '👥 मेम्बर्स / Members' },
     { to: '/admin/committee', label: '🏆 विनर चुनें / Winner' },

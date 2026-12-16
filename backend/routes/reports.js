@@ -146,10 +146,12 @@ router.get('/backup-data', allowAdminOrSecret, (req, res) => {
     let late_fines = [];
     let payout_requests = [];
     let notifications = [];
+    let committee_expenses = [];
 
     try { late_fines = db.prepare('SELECT * FROM late_fines').all(); } catch (e) {}
     try { payout_requests = db.prepare('SELECT * FROM payout_requests').all(); } catch (e) {}
     try { notifications = db.prepare('SELECT * FROM notifications').all(); } catch (e) {}
+    try { committee_expenses = db.prepare('SELECT * FROM committee_expenses').all(); } catch (e) {}
 
     const backupPayload = {
       app: 'Apna Club',
@@ -162,7 +164,8 @@ router.get('/backup-data', allowAdminOrSecret, (req, res) => {
         settings: settings.length,
         late_fines: late_fines.length,
         payout_requests: payout_requests.length,
-        notifications: notifications.length
+        notifications: notifications.length,
+        committee_expenses: committee_expenses.length
       },
       data: {
         users,
@@ -171,7 +174,8 @@ router.get('/backup-data', allowAdminOrSecret, (req, res) => {
         settings,
         late_fines,
         payout_requests,
-        notifications
+        notifications,
+        committee_expenses
       }
     };
 
@@ -268,6 +272,14 @@ router.post('/restore-data', allowAdminOrSecret, (req, res) => {
       insertNotification = db.prepare(`
         INSERT OR REPLACE INTO notifications (id, user_id, title, message, type, is_read, created_at)
         VALUES (@id, @user_id, @title, @message, @type, @is_read, @created_at)
+      `);
+    } catch (e) {}
+
+    let insertExpense = null;
+    try {
+      insertExpense = db.prepare(`
+        INSERT OR REPLACE INTO committee_expenses (id, title, amount, expense_date, note, receipt_path, created_by, created_at)
+        VALUES (@id, @title, @amount, @expense_date, @note, @receipt_path, @created_by, @created_at)
       `);
     } catch (e) {}
 
@@ -380,6 +392,21 @@ router.post('/restore-data', allowAdminOrSecret, (req, res) => {
           });
         }
       }
+
+      if (insertExpense && Array.isArray(data.committee_expenses)) {
+        for (const ex of data.committee_expenses) {
+          insertExpense.run({
+            id: ex.id,
+            title: ex.title,
+            amount: ex.amount || 0,
+            expense_date: ex.expense_date || new Date().toISOString().slice(0, 10),
+            note: ex.note || null,
+            receipt_path: ex.receipt_path || null,
+            created_by: ex.created_by || null,
+            created_at: ex.created_at || new Date().toISOString()
+          });
+        }
+      }
     });
 
     restoreTransaction();
@@ -388,7 +415,8 @@ router.post('/restore-data', allowAdminOrSecret, (req, res) => {
       restored: {
         users: (data.users || []).length,
         payments: (data.payments || []).length,
-        committee_rounds: (data.committee_rounds || []).length
+        committee_rounds: (data.committee_rounds || []).length,
+        committee_expenses: (data.committee_expenses || []).length
       }
     });
   } catch (err) {
