@@ -1,6 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import Navbar from './components/Navbar'
+import MobileBottomNav from './components/MobileBottomNav'
+import InstallAppBanner from './components/InstallAppBanner'
 import ProtectedRoute from './components/ProtectedRoute'
 
 // Pages
@@ -27,7 +29,7 @@ function AppRoutes() {
   return (
     <div className="min-h-screen bg-gray-50">
       {user && <Navbar />}
-      <div className={user ? 'pt-2 pb-8' : ''}>
+      <div className={user ? 'pt-2 pb-24 md:pb-8' : ''}>
         <Routes>
           <Route path="/login" element={user ? <Navigate to={user.role === 'admin' ? '/admin' : '/dashboard'} /> : <Login />} />
           <Route path="/register" element={user ? <Navigate to="/dashboard" /> : <Register />} />
@@ -61,6 +63,8 @@ function AppRoutes() {
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </div>
+      <MobileBottomNav />
+      <InstallAppBanner />
     </div>
   )
 }

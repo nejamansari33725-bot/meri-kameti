@@ -74,9 +74,11 @@ export default function Register() {
     <div className="min-h-screen flex items-center justify-center p-4">
       <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-slate-100 p-8 w-full max-w-md space-y-6">
         <div className="text-center space-y-1.5">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-lg shadow-emerald-500/25 text-2xl mb-2">
-            💰
-          </div>
+          <img
+            src="/icons/icon-192.png"
+            alt="Apna Club"
+            className="w-20 h-20 rounded-2xl mx-auto object-cover bg-white shadow-lg shadow-emerald-500/20 border border-amber-200 p-0.5 mb-2"
+          />
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">Apna Club</h1>
           <p className="text-xs text-slate-500">नया सदस्य अकाउंट बनाएँ</p>
         </div>
