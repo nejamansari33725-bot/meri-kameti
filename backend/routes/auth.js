@@ -128,6 +128,7 @@ router.post('/login', async (req, res) => {
 
   res.json({ 
     message: 'Login successful!', 
+    id: user.id,
     token, 
     role: user.role, 
     name: user.name,

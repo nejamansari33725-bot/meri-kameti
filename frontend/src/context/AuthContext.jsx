@@ -12,6 +12,15 @@ function readStoredPermissions() {
   }
 }
 
+function parseJwtPayload(token) {
+  try {
+    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    return JSON.parse(atob(base64))
+  } catch {
+    return null
+  }
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -63,9 +72,15 @@ export function AuthProvider({ children }) {
     }
     const nextPerms = permissions !== undefined ? (permissions || {}) : readStoredPermissions()
     localStorage.setItem('permissions', JSON.stringify(nextPerms))
+    const decoded = parseJwtPayload(token)
+    if (decoded?.id) {
+      localStorage.setItem('user_id', String(decoded.id))
+    }
     const currentPhoto = profile_photo !== undefined ? profile_photo : (localStorage.getItem('profile_photo') || '')
     setUser((prev) => ({
       ...(prev || {}),
+      id: decoded?.id ?? prev?.id ?? null,
+      phone: decoded?.phone ?? prev?.phone ?? '',
       token,
       role,
       name,

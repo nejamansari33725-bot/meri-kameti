@@ -71,7 +71,7 @@ export default function CommitteeExpenses() {
     setShowForm(true)
   }
 
-    const handleSubmit = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (!canAddExpense || (editingExpense && !isAdmin)) return
 
