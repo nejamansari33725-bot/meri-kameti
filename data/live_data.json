@@ -48,7 +48,7 @@
       "custom_debit": 0,
       "custom_late_fine": 0,
       "custom_late_fine_due": 0,
-      "permissions": null,
+      "permissions": "{\"can_approve_payments\":true,\"can_add_cash\":true,\"can_send_reminders\":true,\"can_add_expenses\":true,\"can_approve_members\":true}",
       "created_at": "2026-10-30 05:42:53"
     },
     {
@@ -4446,6 +4446,15 @@
       "type": "payment_reminder",
       "is_read": 0,
       "created_at": "2026-12-22 07:13:49"
+    },
+    {
+      "id": 375,
+      "user_id": 4,
+      "title": "🛡️ आपको कमिटी हेल्पर पावर मिली!",
+      "message": "Main Admin ने आपको Co-Manager / Helper की जिम्मेदारी दी है: पेमेंट अप्रूव/रिजेक्ट, नकद किश्त जोड़ना, रिमाइंडर भेजना, कमिटी खर्च जोड़ना, नए सदस्य अप्रूव। अब आपको ऐप में \"🛡️ हेल्पर पैनल\" दिखेगा।",
+      "type": "ledger_update",
+      "is_read": 0,
+      "created_at": "2026-12-22 14:00:39"
     }
   ],
   "committee_expenses": [
@@ -4460,5 +4469,17 @@
       "created_at": "2026-12-18 13:18:19"
     }
   ],
-  "exported_at": "2026-12-22T08:58:57.492Z"
+  "activity_logs": [
+    {
+      "id": 1,
+      "actor_id": 2,
+      "actor_name": "MD NEJAM ANSARI",
+      "actor_role": "admin",
+      "action_type": "helper_permissions",
+      "target_name": "Neyaz ansari",
+      "details": "Helper पावर्स दी गईं: पेमेंट अप्रूव/रिजेक्ट, नकद किश्त जोड़ना, रिमाइंडर भेजना, कमिटी खर्च जोड़ना, नए सदस्य अप्रूव",
+      "created_at": "2026-12-22 14:00:39"
+    }
+  ],
+  "exported_at": "2026-12-22T14:00:39.330Z"
 }
