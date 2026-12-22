@@ -26,12 +26,19 @@ export default function Members() {
   const [fineReason, setFineReason] = useState('')
   const [submittingFine, setSubmittingFine] = useState(false)
 
-  // Direct Khata / Ledger Edit Modal state (Admin edit: Total Credit, Debit, Late Fine, Late Fine Due)
+  // Direct Khata / Ledger Edit Modal state (Admin: Add Month-wise Entry OR Direct Total Override)
   const [editKhataModal, setEditKhataModal] = useState(null)
+  const [khataModalTab, setKhataModalTab] = useState('add_entry') // 'add_entry' | 'override'
+  const [entryType, setEntryType] = useState('installment') // 'installment' | 'late_fine' | 'repayment' | 'debit'
+  const [entryAmount, setEntryAmount] = useState('')
+  const [entryMonth, setEntryMonth] = useState(now.getMonth() + 1)
+  const [entryYear, setEntryYear] = useState(now.getFullYear())
+  const [entryNote, setEntryNote] = useState('')
   const [editCredit, setEditCredit] = useState('')
   const [editDebit, setEditDebit] = useState('')
   const [editLateFine, setEditLateFine] = useState('')
   const [editLateFineDue, setEditLateFineDue] = useState('')
+  const [editAdjustFor, setEditAdjustFor] = useState('मासिक किश्त सुधार')
   const [editNote, setEditNote] = useState('')
   const [savingKhata, setSavingKhata] = useState(false)
 
@@ -207,6 +214,33 @@ export default function Members() {
     }
   }
 
+  const handleAddKhataEntry = async (e) => {
+    e.preventDefault()
+    const amt = parseFloat(entryAmount)
+    if (!Number.isFinite(amt) || amt <= 0) {
+      return toast.error('कृपया 0 से ज़्यादा सही रकम (₹) डालें।')
+    }
+    setSavingKhata(true)
+    try {
+      const res = await api.post(`/members/${editKhataModal.id}/add-khata-entry`, {
+        entry_type: entryType,
+        amount: amt,
+        month: entryMonth,
+        year: entryYear,
+        note: entryNote
+      })
+      toast.success(res.data?.message || 'खाते में पैसा सफलतापूर्वक जुड़ गया! ✅')
+      setEditKhataModal(null)
+      setEntryAmount('')
+      setEntryNote('')
+      fetchMembers()
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'पैसा जोड़ने में त्रुटि आई।')
+    } finally {
+      setSavingKhata(false)
+    }
+  }
+
   const handleSaveKhata = async (e) => {
     e.preventDefault()
     setSavingKhata(true)
@@ -216,6 +250,9 @@ export default function Members() {
         total_debit: editDebit,
         total_late_fine: editLateFine,
         late_fine_due: editLateFineDue,
+        adjustment_for: editAdjustFor,
+        month: entryMonth,
+        year: entryYear,
         note: editNote
       })
       toast.success(res.data?.message || 'खाता हिसाब अपडेट हो गया! ✅')
@@ -400,14 +437,21 @@ export default function Members() {
                         <button
                           onClick={() => {
                             setEditKhataModal(m)
+                            setKhataModalTab('add_entry')
+                            setEntryType('installment')
+                            setEntryAmount('')
+                            setEntryMonth(now.getMonth() + 1)
+                            setEntryYear(now.getFullYear())
+                            setEntryNote('')
                             setEditCredit(m.total_credit || 0)
                             setEditDebit(m.total_debit || 0)
                             setEditLateFine(m.total_late_fine || 0)
                             setEditLateFineDue(m.late_fine_due || 0)
+                            setEditAdjustFor('मासिक किश्त सुधार')
                             setEditNote('')
                           }}
                           className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-300 transition-colors flex items-center gap-1 shadow-sm"
-                          title="कुल जमा, उठाया और लेट फाइन सीधे बदलें"
+                          title="महीना अनुसार किश्त/पैसा जोड़ें या खाता सीधे एडिट करें"
                         >
                           <span>✏️</span> खाता एडिट
                         </button>
@@ -474,10 +518,10 @@ export default function Members() {
         )}
       </div>
 
-      {/* Direct Khata / Ledger Adjustment Modal (Admin Edit Paisa) */}
+      {/* Direct Khata / Ledger Modal (Month-wise Add Entry OR Direct Total Override) */}
       {editKhataModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
-          <div className="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl border border-emerald-300 space-y-4">
+          <div className="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl border border-emerald-300 space-y-4 max-h-[92vh] overflow-y-auto">
             <div className="flex justify-between items-start">
               <div>
                 <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
@@ -497,122 +541,290 @@ export default function Members() {
               </button>
             </div>
 
-            <p className="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
-              💡 <strong>नोट:</strong> यहाँ आप सदस्य का कुल जमा (Credit), कुल उठाया हुआ (Debit), और लेट फाइन सीधे बदल सकते हैं। यह परिवर्तन तुरंत सदस्य के खाते और खाता-बही में दिखने लगेगा।
-            </p>
+            {/* Modal Tabs */}
+            <div className="flex gap-2 border-b border-gray-200 pb-2">
+              <button
+                type="button"
+                onClick={() => setKhataModalTab('add_entry')}
+                className={`flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition-all ${
+                  khataModalTab === 'add_entry'
+                    ? 'bg-emerald-600 text-white shadow'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                ➕ महीना अनुसार पैसा जोड़ें
+              </button>
+              <button
+                type="button"
+                onClick={() => setKhataModalTab('override')}
+                className={`flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition-all ${
+                  khataModalTab === 'override'
+                    ? 'bg-slate-800 text-white shadow'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                ⚖️ कुल हिसाब बदलें
+              </button>
+            </div>
 
-            <form onSubmit={handleSaveKhata} className="space-y-4">
-              
-              {/* Credit Input */}
-              <div>
-                <label className="block text-xs font-bold text-emerald-800 uppercase mb-1 flex items-center justify-between">
-                  <span>🟢 कुल जमा किया (Total Credit ₹)</span>
-                  <span className="text-[10px] text-gray-400 font-normal">पहले था: ₹{editKhataModal.total_credit || 0}</span>
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  required
-                  placeholder="0"
-                  className="input font-bold text-emerald-700 text-lg"
-                  value={editCredit}
-                  onChange={e => setEditCredit(e.target.value)}
-                />
-                <p className="text-[11px] text-slate-500 mt-0.5">कमिटी में अब तक जमा कुल किश्तें</p>
-              </div>
+            {khataModalTab === 'add_entry' ? (
+              <form onSubmit={handleAddKhataEntry} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                    किस चीज़ का पैसा जोड़ रहे हैं? *
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { id: 'installment', label: '💰 मासिक किश्त', sub: 'उसी माह की किश्त जुड़ेगी' },
+                      { id: 'late_fine', label: '⚡ लेट फाइन जमा', sub: 'जुर्माना खाते में जुड़ेगा' },
+                      { id: 'repayment', label: '🔄 उठाया वापसी', sub: 'कमिटी वापसी घटेगी' },
+                      { id: 'debit', label: '🔴 कमिटी उठाया', sub: 'कुल उठाया में जुड़ेगा' }
+                    ].map(opt => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setEntryType(opt.id)}
+                        className={`p-2.5 rounded-xl border text-left transition-all ${
+                          entryType === opt.id
+                            ? 'bg-emerald-50 border-emerald-500 ring-2 ring-emerald-500/30'
+                            : 'bg-white border-slate-200 hover:bg-slate-50'
+                        }`}
+                      >
+                        <div className="text-xs font-extrabold text-slate-900">{opt.label}</div>
+                        <div className="text-[10px] text-slate-500 mt-0.5">{opt.sub}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
-              {/* Debit Input */}
-              <div>
-                <label className="block text-xs font-bold text-red-800 uppercase mb-1 flex items-center justify-between">
-                  <span>🔴 कुल उठाया हुआ (Total Debit ₹)</span>
-                  <span className="text-[10px] text-gray-400 font-normal">पहले था: ₹{editKhataModal.total_debit || 0}</span>
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  required
-                  placeholder="0"
-                  className="input font-bold text-red-600 text-lg"
-                  value={editDebit}
-                  onChange={e => setEditDebit(e.target.value)}
-                />
-                <p className="text-[11px] text-slate-500 mt-0.5">कमिटी से अब तक उठाया गया कुल पैसा</p>
-              </div>
+                {entryType === 'installment' && (
+                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900 font-medium">
+                    ✅ <strong>किश्त चुनने पर:</strong> {editKhataModal.name} के <strong>{MONTH_NAMES[entryMonth]} {entryYear}</strong> की किश्त रिकॉर्ड हो जाएगी — Unpaid लिस्ट, पेमेंट हिस्ट्री और मासिक रिपोर्ट सबमें तुरंत जुड़ जाएगी!
+                  </div>
+                )}
 
-              {/* Late Fine Input */}
-              <div>
-                <label className="block text-xs font-bold text-amber-800 uppercase mb-1 flex items-center justify-between">
-                  <span>⚡ कुल लेट फाइन जमा (Total Late Fine Collected ₹)</span>
-                  <span className="text-[10px] text-gray-400 font-normal">पहले था: ₹{editKhataModal.total_late_fine || 0}</span>
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  required
-                  placeholder="0"
-                  className="input font-bold text-amber-800 text-lg"
-                  value={editLateFine}
-                  onChange={e => setEditLateFine(e.target.value)}
-                />
-                <p className="text-[11px] text-slate-500 mt-0.5">अब तक जमा कुल लेट फाइन राशि</p>
-              </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">महीना (Month) *</label>
+                    <select
+                      className="input text-sm"
+                      value={entryMonth}
+                      onChange={e => setEntryMonth(parseInt(e.target.value, 10))}
+                    >
+                      {MONTH_NAMES.slice(1).map((mName, i) => (
+                        <option key={i} value={i + 1}>{mName}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">वर्ष (Year) *</label>
+                    <select
+                      className="input text-sm"
+                      value={entryYear}
+                      onChange={e => setEntryYear(parseInt(e.target.value, 10))}
+                    >
+                      {getYearOptions().map(y => (
+                        <option key={y} value={y}>{y}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
 
-              {/* Late Fine Due (Bakaya) Input */}
-              <div>
-                <label className="block text-xs font-bold text-rose-800 uppercase mb-1 flex items-center justify-between">
-                  <span>⚠️ लेट फाइन बकाया (Late Fine Due ₹)</span>
-                  <span className="text-[10px] text-gray-400 font-normal">पहले था: ₹{editKhataModal.late_fine_due || 0}</span>
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  placeholder="0"
-                  className="input font-bold text-rose-700 text-lg"
-                  value={editLateFineDue}
-                  onChange={e => setEditLateFineDue(e.target.value)}
-                />
-                <p className="text-[11px] text-slate-500 mt-0.5">बकाया लेट फाइन (0 करने पर सदस्य का सारा फाइन माफ़ हो जाएगा)</p>
-              </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1 flex justify-between">
+                    <span>राशि (Amount ₹) *</span>
+                    <span className="text-[10px] text-slate-400 font-normal">
+                      मौजूदा जमा: ₹{editKhataModal.total_credit || 0}
+                    </span>
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    step="any"
+                    required
+                    placeholder="e.g. 1000"
+                    className="input font-black text-emerald-700 text-lg"
+                    value={entryAmount}
+                    onChange={e => setEntryAmount(e.target.value)}
+                  />
+                </div>
 
-              {/* Calculated Net Preview */}
-              <div className="p-3 bg-green-50/70 rounded-xl border border-green-200 flex justify-between items-center text-xs">
-                <span className="font-bold text-green-900">नया नेट बैलेंस (Net Balance Preview):</span>
-                <span className="font-extrabold text-sm text-green-700">
-                  + ₹ {(parseFloat(editCredit || 0)).toLocaleString('en-IN')}
-                </span>
-              </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">नोट / विवरण (वैकल्पिक)</label>
+                  <input
+                    type="text"
+                    placeholder="जैसे: कैश से जमा किया / हाथ से दिया"
+                    className="input text-sm"
+                    value={entryNote}
+                    onChange={e => setEntryNote(e.target.value)}
+                  />
+                </div>
 
-              {/* Note */}
-              <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
-                  📝 कारण या टिप्पणी (Reason / Note)
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. कैश से जमा किया / हिसाब मिलान किया"
-                  className="input text-sm"
-                  value={editNote}
-                  onChange={e => setEditNote(e.target.value)}
-                />
-              </div>
+                <div className="flex gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditKhataModal(null)}
+                    className="flex-1 py-2.5 rounded-xl border border-gray-300 font-bold text-sm text-gray-700 hover:bg-gray-50 transition-all"
+                  >
+                    रद्द करें
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingKhata}
+                    className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm text-white shadow-lg shadow-emerald-600/30 transition-all"
+                  >
+                    {savingKhata ? 'जोड़ रहे हैं...' : '✅ खाते में जोड़ें'}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <>
+                <p className="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                  💡 <strong>नोट:</strong> यहाँ आप सदस्य का कुल जमा (Credit), कुल उठाया (Debit), और लेट फाइन सीधे बदल सकते हैं — और नीचे कारण चुनकर बता सकते हैं कि बदलाव किस चीज़ के लिए किया गया है।
+                </p>
 
-              <div className="flex gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setEditKhataModal(null)}
-                  className="flex-1 py-2.5 rounded-xl border border-gray-300 font-bold text-sm text-gray-700 hover:bg-gray-50 transition-all"
-                >
-                  रद्द करें (Cancel)
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingKhata}
-                  className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm text-white shadow-lg shadow-emerald-600/30 transition-all flex items-center justify-center gap-1.5"
-                >
-                  {savingKhata ? 'सेव हो रहा है...' : '💾 खाता सुरक्षित करें'}
-                </button>
-              </div>
-            </form>
+                <form onSubmit={handleSaveKhata} className="space-y-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div className="sm:col-span-1">
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">किस के लिए बदलाव?</label>
+                      <select
+                        className="input text-xs"
+                        value={editAdjustFor}
+                        onChange={e => setEditAdjustFor(e.target.value)}
+                      >
+                        <option value="मासिक किश्त सुधार">मासिक किश्त सुधार</option>
+                        <option value="लेट फाइन सुधार">लेट फाइन सुधार</option>
+                        <option value="उठाया हिसाब मिलान">उठाया हिसाब मिलान</option>
+                        <option value="पुराना बकाया मिलान">पुराना बकाया मिलान</option>
+                        <option value="अन्य">अन्य</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">महीना</label>
+                      <select
+                        className="input text-xs"
+                        value={entryMonth}
+                        onChange={e => setEntryMonth(parseInt(e.target.value, 10))}
+                      >
+                        {MONTH_NAMES.slice(1).map((mName, i) => (
+                          <option key={i} value={i + 1}>{mName}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">वर्ष</label>
+                      <select
+                        className="input text-xs"
+                        value={entryYear}
+                        onChange={e => setEntryYear(parseInt(e.target.value, 10))}
+                      >
+                        {getYearOptions().map(y => (
+                          <option key={y} value={y}>{y}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Credit Input */}
+                  <div>
+                    <label className="block text-xs font-bold text-emerald-800 uppercase mb-1 flex items-center justify-between">
+                      <span>🟢 कुल जमा किया (Total Credit ₹)</span>
+                      <span className="text-[10px] text-gray-400 font-normal">पहले था: ₹{editKhataModal.total_credit || 0}</span>
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      required
+                      placeholder="0"
+                      className="input font-bold text-emerald-700 text-lg"
+                      value={editCredit}
+                      onChange={e => setEditCredit(e.target.value)}
+                    />
+                  </div>
+
+                  {/* Debit Input */}
+                  <div>
+                    <label className="block text-xs font-bold text-red-800 uppercase mb-1 flex items-center justify-between">
+                      <span>🔴 कुल उठाया हुआ (Total Debit ₹)</span>
+                      <span className="text-[10px] text-gray-400 font-normal">पहले था: ₹{editKhataModal.total_debit || 0}</span>
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      required
+                      placeholder="0"
+                      className="input font-bold text-red-600 text-lg"
+                      value={editDebit}
+                      onChange={e => setEditDebit(e.target.value)}
+                    />
+                  </div>
+
+                  {/* Late Fine Input */}
+                  <div>
+                    <label className="block text-xs font-bold text-amber-800 uppercase mb-1 flex items-center justify-between">
+                      <span>⚡ कुल लेट फाइन जमा (Total Late Fine Collected ₹)</span>
+                      <span className="text-[10px] text-gray-400 font-normal">पहले था: ₹{editKhataModal.total_late_fine || 0}</span>
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      required
+                      placeholder="0"
+                      className="input font-bold text-amber-800 text-lg"
+                      value={editLateFine}
+                      onChange={e => setEditLateFine(e.target.value)}
+                    />
+                  </div>
+
+                  {/* Late Fine Due (Bakaya) Input */}
+                  <div>
+                    <label className="block text-xs font-bold text-rose-800 uppercase mb-1 flex items-center justify-between">
+                      <span>⚠️ लेट फाइन बकाया (Late Fine Due ₹)</span>
+                      <span className="text-[10px] text-gray-400 font-normal">पहले था: ₹{editKhataModal.late_fine_due || 0}</span>
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="0"
+                      className="input font-bold text-rose-700 text-lg"
+                      value={editLateFineDue}
+                      onChange={e => setEditLateFineDue(e.target.value)}
+                    />
+                  </div>
+
+                  {/* Note */}
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
+                      📝 कारण या टिप्पणी (Reason / Note)
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. कैश से जमा किया / हिसाब मिलान किया"
+                      className="input text-sm"
+                      value={editNote}
+                      onChange={e => setEditNote(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="flex gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setEditKhataModal(null)}
+                      className="flex-1 py-2.5 rounded-xl border border-gray-300 font-bold text-sm text-gray-700 hover:bg-gray-50 transition-all"
+                    >
+                      रद्द करें (Cancel)
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={savingKhata}
+                      className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm text-white shadow-lg shadow-emerald-600/30 transition-all flex items-center justify-center gap-1.5"
+                    >
+                      {savingKhata ? 'सेव हो रहा है...' : '💾 खाता सुरक्षित करें'}
+                    </button>
+                  </div>
+                </form>
+              </>
+            )}
           </div>
         </div>
       )}

@@ -99,7 +99,71 @@ function calculateOverallTotals(members, db = null) {
   };
 }
 
+function applyApprovedPaymentToCustomLedger(db, userId, installment, repayment, fine) {
+  if (installment > 0) {
+    db.prepare('UPDATE users SET custom_credit = custom_credit + ? WHERE id = ? AND custom_credit IS NOT NULL')
+      .run(installment, userId);
+  }
+  if (repayment > 0) {
+    db.prepare('UPDATE users SET custom_debit = MAX(0, custom_debit - ?) WHERE id = ? AND custom_debit IS NOT NULL')
+      .run(repayment, userId);
+  }
+  if (fine > 0) {
+    db.prepare('UPDATE users SET custom_late_fine = custom_late_fine + ? WHERE id = ? AND custom_late_fine IS NOT NULL')
+      .run(fine, userId);
+  }
+}
+
+function settleMemberLateFines(db, userId, paymentId, fineAmount, month, year) {
+  if (!fineAmount || fineAmount <= 0) return;
+  try {
+    const unpaidFines = db.prepare(`
+      SELECT id, amount FROM late_fines
+      WHERE user_id = ? AND status = 'unpaid'
+      ORDER BY id ASC
+    `).all(userId);
+
+    let remaining = fineAmount;
+    for (const uf of unpaidFines) {
+      if (remaining <= 0) break;
+      if (uf.amount <= remaining) {
+        db.prepare(`
+          UPDATE late_fines 
+          SET status = 'paid', payment_id = ?, paid_at = CURRENT_TIMESTAMP 
+          WHERE id = ?
+        `).run(paymentId, uf.id);
+        remaining -= uf.amount;
+      } else {
+        db.prepare(`
+          UPDATE late_fines 
+          SET amount = ?, status = 'paid', payment_id = ?, paid_at = CURRENT_TIMESTAMP 
+          WHERE id = ?
+        `).run(remaining, paymentId, uf.id);
+
+        db.prepare(`
+          INSERT INTO late_fines (user_id, amount, month, year, reason, status, created_at)
+          VALUES (?, ?, ?, ?, ?, 'unpaid', CURRENT_TIMESTAMP)
+        `).run(userId, uf.amount - remaining, month, year, 'Remaining unpaid fine balance');
+
+        remaining = 0;
+      }
+    }
+
+    db.prepare('UPDATE users SET custom_late_fine_due = MAX(0, custom_late_fine_due - ?) WHERE id = ? AND custom_late_fine_due IS NOT NULL')
+      .run(fineAmount, userId);
+
+    const remainingDue = db.prepare("SELECT COUNT(*) as cnt FROM late_fines WHERE user_id = ? AND status = 'unpaid'").get(userId);
+    if (!remainingDue || remainingDue.cnt === 0) {
+      db.prepare("DELETE FROM notifications WHERE user_id = ? AND type = 'late_fine'").run(userId);
+    }
+  } catch (err) {
+    console.error('Error settling late fine:', err);
+  }
+}
+
 module.exports = {
   getMembersWithLedger,
-  calculateOverallTotals
+  calculateOverallTotals,
+  applyApprovedPaymentToCustomLedger,
+  settleMemberLateFines
 };

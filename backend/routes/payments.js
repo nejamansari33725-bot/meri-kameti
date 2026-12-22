@@ -5,73 +5,7 @@ const { authMiddleware, adminOnly } = require('../middleware/auth');
 const { notifyWhatsApp } = require('../utils/whatsapp');
 const { createImageUpload, persistUploadedFile } = require('../utils/uploadHelper');
 const { notifyAdmins, createNotification, notifyAllMembers } = require('../utils/notifyHelper');
-
-// Apply approved payment amounts to a member's custom ledger baseline if set
-function applyApprovedPaymentToCustomLedger(userId, installment, repayment, fine) {
-  if (installment > 0) {
-    db.prepare('UPDATE users SET custom_credit = custom_credit + ? WHERE id = ? AND custom_credit IS NOT NULL')
-      .run(installment, userId);
-  }
-  if (repayment > 0) {
-    db.prepare('UPDATE users SET custom_debit = MAX(0, custom_debit - ?) WHERE id = ? AND custom_debit IS NOT NULL')
-      .run(repayment, userId);
-  }
-  if (fine > 0) {
-    db.prepare('UPDATE users SET custom_late_fine = custom_late_fine + ? WHERE id = ? AND custom_late_fine IS NOT NULL')
-      .run(fine, userId);
-  }
-}
-
-// Helper to settle unpaid late fines for a member when a payment with late fine is approved
-function settleMemberLateFines(userId, paymentId, fineAmount, month, year) {
-  if (!fineAmount || fineAmount <= 0) return;
-  try {
-    const unpaidFines = db.prepare(`
-      SELECT id, amount FROM late_fines
-      WHERE user_id = ? AND status = 'unpaid'
-      ORDER BY id ASC
-    `).all(userId);
-
-    let remaining = fineAmount;
-    for (const uf of unpaidFines) {
-      if (remaining <= 0) break;
-      if (uf.amount <= remaining) {
-        db.prepare(`
-          UPDATE late_fines 
-          SET status = 'paid', payment_id = ?, paid_at = CURRENT_TIMESTAMP 
-          WHERE id = ?
-        `).run(paymentId, uf.id);
-        remaining -= uf.amount;
-      } else {
-        // Partially paid: mark current as paid for paid portion, insert unpaid for rest
-        db.prepare(`
-          UPDATE late_fines 
-          SET amount = ?, status = 'paid', payment_id = ?, paid_at = CURRENT_TIMESTAMP 
-          WHERE id = ?
-        `).run(remaining, paymentId, uf.id);
-
-        db.prepare(`
-          INSERT INTO late_fines (user_id, amount, month, year, reason, status, created_at)
-          VALUES (?, ?, ?, ?, ?, 'unpaid', CURRENT_TIMESTAMP)
-        `).run(userId, uf.amount - remaining, month, year, 'Remaining unpaid fine balance');
-
-        remaining = 0;
-      }
-    }
-
-    // Also deduct from custom_late_fine_due if set
-    db.prepare('UPDATE users SET custom_late_fine_due = MAX(0, custom_late_fine_due - ?) WHERE id = ? AND custom_late_fine_due IS NOT NULL')
-      .run(fineAmount, userId);
-
-    // If all late fines are settled, clear stale late fine notifications for this member
-    const remainingDue = db.prepare("SELECT COUNT(*) as cnt FROM late_fines WHERE user_id = ? AND status = 'unpaid'").get(userId);
-    if (!remainingDue || remainingDue.cnt === 0) {
-      db.prepare("DELETE FROM notifications WHERE user_id = ? AND type = 'late_fine'").run(userId);
-    }
-  } catch (err) {
-    console.error('Error settling late fine:', err);
-  }
-}
+const { applyApprovedPaymentToCustomLedger, settleMemberLateFines } = require('../utils/ledger');
 
 const upload = createImageUpload('Sirf images allow hain (jpg, png, gif, webp).');
 
@@ -172,9 +106,9 @@ router.post('/', authMiddleware, upload.single('screenshot'), async (req, res) =
   // If approved immediately (e.g. admin self-payment), settle dues & update custom ledger baseline
   if (initialStatus === 'approved') {
     if (fine > 0) {
-      settleMemberLateFines(req.user.id, paymentId, fine, parseInt(month), parseInt(year));
+      settleMemberLateFines(db, req.user.id, paymentId, fine, parseInt(month), parseInt(year));
     }
-    applyApprovedPaymentToCustomLedger(req.user.id, installment, repayment, fine);
+    applyApprovedPaymentToCustomLedger(db, req.user.id, installment, repayment, fine);
   }
 
   // Notify admin via WhatsApp & in-app bell if submitted by a member
@@ -261,11 +195,11 @@ router.put('/:id/approve', authMiddleware, adminOnly, (req, res) => {
 
   // Settle member's unpaid late fines if fine was paid/approved
   if (fine > 0) {
-    settleMemberLateFines(payment.user_id, payment.id, fine, payment.month, payment.year);
+    settleMemberLateFines(db, payment.user_id, payment.id, fine, payment.month, payment.year);
   }
 
   // If member has custom ledger baseline, update it with newly approved amounts
-  applyApprovedPaymentToCustomLedger(payment.user_id, payment.amount, payment.repayment_amount, fine);
+  applyApprovedPaymentToCustomLedger(db, payment.user_id, payment.amount, payment.repayment_amount, fine);
 
   // Notify member
   const member = db.prepare('SELECT name, phone FROM users WHERE id = ?').get(payment.user_id);

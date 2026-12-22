@@ -3,7 +3,12 @@ const router = express.Router();
 const db = require('../database');
 const { authMiddleware, adminOnly } = require('../middleware/auth');
 const { notifyWhatsApp } = require('../utils/whatsapp');
-const { getMembersWithLedger, calculateOverallTotals } = require('../utils/ledger');
+const {
+  getMembersWithLedger,
+  calculateOverallTotals,
+  applyApprovedPaymentToCustomLedger,
+  settleMemberLateFines
+} = require('../utils/ledger');
 const { createNotification, notifyAllMembers } = require('../utils/notifyHelper');
 const bcrypt = require('bcryptjs');
 
@@ -243,10 +248,120 @@ router.get('/:id/statement', authMiddleware, async (req, res) => {
   });
 });
 
+// Admin Add Month-wise Specific Entry to Member Khata (Installment / Late Fine / Repayment / Debit)
+router.post('/:id/add-khata-entry', authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const memberId = parseInt(req.params.id, 10);
+    const { entry_type, amount, month, year, note } = req.body;
+    const member = db.prepare('SELECT id, name, phone FROM users WHERE id = ?').get(memberId);
+    if (!member) return res.status(404).json({ error: 'Member nahi mila.' });
+
+    const allowedTypes = ['installment', 'late_fine', 'repayment', 'debit'];
+    if (!allowedTypes.includes(entry_type)) {
+      return res.status(400).json({ error: 'कृपया सही प्रकार चुनें (किश्त, लेट फाइन, वापसी या उठाया)।' });
+    }
+
+    const numericAmount = parseFloat(amount);
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+      return res.status(400).json({ error: 'कृपया सही रकम (₹) डालें जो 0 से ज़्यादा हो।' });
+    }
+
+    const now = new Date();
+    const m = parseInt(month, 10) || (now.getMonth() + 1);
+    const y = parseInt(year, 10) || now.getFullYear();
+    if (m < 1 || m > 12 || y < 2020) {
+      return res.status(400).json({ error: 'सही महीना और वर्ष चुनें।' });
+    }
+
+    const cleanNote = (note || '').trim();
+    const mName = MONTH_NAMES[m] || m;
+    const TYPE_LABELS = {
+      installment: 'मासिक किश्त (Installment)',
+      late_fine: 'लेट फाइन जमा (Late Fine)',
+      repayment: 'उठाया पैसा वापसी (Repayment)',
+      debit: 'कमिटी उठाया (Debit)'
+    };
+
+    if (entry_type === 'debit') {
+      const members = getMembersWithLedger(db);
+      const currentMember = members.find(item => Number(item.id) === memberId);
+      const currentDebit = parseFloat(currentMember?.total_debit) || 0;
+      const newDebit = currentDebit + numericAmount;
+
+      db.prepare('UPDATE users SET custom_debit = ? WHERE id = ?').run(newDebit, memberId);
+    } else {
+      const instAmt = entry_type === 'installment' ? numericAmount : 0;
+      const fineAmt = entry_type === 'late_fine' ? numericAmount : 0;
+      const repAmt = entry_type === 'repayment' ? numericAmount : 0;
+
+      const defaultAdminNote = `${TYPE_LABELS[entry_type]} (${mName} ${y})`;
+      const result = db.prepare(`
+        INSERT INTO payments (
+          user_id, amount, late_fine, repayment_amount, reference_no, note,
+          month, year, status, admin_note, reviewed_at
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'approved', ?, CURRENT_TIMESTAMP)
+      `).run(
+        memberId,
+        instAmt,
+        fineAmt,
+        repAmt,
+        `Admin: ${entry_type}`,
+        cleanNote || defaultAdminNote,
+        m,
+        y,
+        cleanNote || defaultAdminNote
+      );
+
+      if (fineAmt > 0) {
+        settleMemberLateFines(db, memberId, result.lastInsertRowid, fineAmt, m, y);
+      }
+      applyApprovedPaymentToCustomLedger(db, memberId, instAmt, repAmt, fineAmt);
+    }
+
+    const typeLabel = TYPE_LABELS[entry_type];
+    createNotification(
+      db,
+      memberId,
+      `✅ ${typeLabel} दर्ज (${mName} ${y})`,
+      `एडमिन ने आपके खाते में ${mName} ${y} के लिए ₹${numericAmount.toLocaleString('en-IN')} (${typeLabel}) जोड़ा है${cleanNote ? ` — नोट: ${cleanNote}` : ''}।`,
+      entry_type === 'installment' ? 'payment_approved' : 'ledger_update'
+    );
+
+    if (entry_type === 'installment') {
+      notifyAllMembers(
+        db,
+        `✅ किश्त जमा - ${member.name}`,
+        `${member.name} की ${mName} ${y} की किश्त (₹${numericAmount.toLocaleString('en-IN')}) एडमिन द्वारा खाते में दर्ज हो गई है।`,
+        'payment_approved_broadcast',
+        memberId
+      );
+    }
+
+    try {
+      await db.syncToGitHub();
+    } catch (e) {}
+
+    if (member.phone) {
+      notifyWhatsApp(
+        member.phone,
+        `✅ Apna Club Notice: ${member.name} ji, Admin ne aapke khate me ${mName} ${y} ke liye Rs. ${numericAmount} (${typeLabel}) add kiya hai.${cleanNote ? `\nNote: ${cleanNote}` : ''}`
+      );
+    }
+
+    res.status(201).json({
+      message: `${member.name} के खाते में ${mName} ${y} का ₹${numericAmount.toLocaleString('en-IN')} (${typeLabel}) सफलतापूर्वक जुड़ गया! ✅`
+    });
+  } catch (err) {
+    console.error('Add khata entry error:', err);
+    res.status(500).json({ error: 'खाते में पैसा जोड़ने में समस्या आई: ' + err.message });
+  }
+});
+
 // Admin Edit Member Khata / Ledger (Credit, Debit, Late Fine, Fine Due directly)
 router.put('/:id/ledger-adjustment', authMiddleware, adminOnly, async (req, res) => {
   const memberId = parseInt(req.params.id);
-  const { total_credit, total_debit, total_late_fine, late_fine_due, note } = req.body;
+  const { total_credit, total_debit, total_late_fine, late_fine_due, note, adjustment_for, month, year } = req.body;
   const member = db.prepare('SELECT id, name, phone FROM users WHERE id = ?').get(memberId);
   if (!member) return res.status(404).json({ error: 'Member nahi mila.' });
 
@@ -269,11 +384,17 @@ router.put('/:id/ledger-adjustment', authMiddleware, adminOnly, async (req, res)
     } catch(e) {}
   }
 
+  const contextParts = [];
+  if (adjustment_for) contextParts.push(`प्रकार: ${adjustment_for}`);
+  if (month && year) contextParts.push(`माह: ${MONTH_NAMES[parseInt(month, 10)] || month} ${year}`);
+  if (note) contextParts.push(note);
+  const fullNote = contextParts.join(' • ');
+
   createNotification(
     db,
     memberId,
     'ℹ️ खाता हिसाब अपडेट हुआ',
-    `एडमिन ने आपका खाता अपडेट किया (कुल जमा: ₹${creditVal ?? 0}, उठाया: ₹${debitVal ?? 0})${note ? ` — ${note}` : ''}`,
+    `एडमिन ने आपका खाता अपडेट किया (कुल जमा: ₹${creditVal ?? 0}, उठाया: ₹${debitVal ?? 0})${fullNote ? ` — ${fullNote}` : ''}`,
     'ledger_update'
   );
 
@@ -282,8 +403,8 @@ router.put('/:id/ledger-adjustment', authMiddleware, adminOnly, async (req, res)
     await db.syncToGitHub();
   } catch(e) {}
 
-  if (member.phone && note) {
-    notifyWhatsApp(member.phone, `ℹ️ Apna Club Notice: Admin dwara aapka khata hisab update kiya gaya hai:\nKul Jama (Credit): Rs. ${creditVal !== null ? creditVal : 'N/A'}\nKul Uthaya (Debit): Rs. ${debitVal !== null ? debitVal : 'N/A'}\nLate Fine Jama: Rs. ${fineVal !== null ? fineVal : 'N/A'}\nLate Fine Bakaya (Due): Rs. ${fineDueVal !== null ? fineDueVal : 'N/A'}\nNote: ${note}`);
+  if (member.phone && fullNote) {
+    notifyWhatsApp(member.phone, `ℹ️ Apna Club Notice: Admin dwara aapka khata hisab update kiya gaya hai:\nKul Jama (Credit): Rs. ${creditVal !== null ? creditVal : 'N/A'}\nKul Uthaya (Debit): Rs. ${debitVal !== null ? debitVal : 'N/A'}\nLate Fine Jama: Rs. ${fineVal !== null ? fineVal : 'N/A'}\nLate Fine Bakaya (Due): Rs. ${fineDueVal !== null ? fineDueVal : 'N/A'}\nDetails: ${fullNote}`);
   }
 
   res.json({ 
