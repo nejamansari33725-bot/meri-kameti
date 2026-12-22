@@ -94,7 +94,7 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <div className="hidden xl:flex items-center gap-1">
+          <div className="hidden xl:flex items-center gap-1 overflow-x-auto scrollbar-none min-w-0 mx-2">
             {links.map(link => {
               const isActive = location.pathname === link.to
               return (

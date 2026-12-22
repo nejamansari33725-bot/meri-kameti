@@ -46,8 +46,12 @@ export function buildMonthStatusMessage({ monthLabel, membersStatus = [], totalC
 
 export async function copyTextToClipboard(text) {
   if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(text)
-    return true
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch {
+      // Fall back to execCommand below for strict WebViews / mobile browsers
+    }
   }
   const ta = document.createElement('textarea')
   ta.value = text
