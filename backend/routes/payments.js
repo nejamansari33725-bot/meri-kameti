@@ -191,7 +191,7 @@ router.put('/:id/approve', authMiddleware, requirePermission('can_approve_paymen
     ? parseFloat(late_fine)
     : (payment.late_fine && parseFloat(payment.late_fine) > 0 ? parseFloat(payment.late_fine) : 0);
 
-  const actorTag = req.user.role === 'admin' ? '' : ` [Helper: ${req.user.name}]`;
+  const actorTag = req.user.role === 'admin' ? '' : ` [Co-Admin: ${req.user.name}]`;
   const finalAdminNote = `${admin_note || (req.user.role === 'admin' ? '' : 'Approved')}${actorTag}`.trim() || null;
 
   db.prepare(`
@@ -236,8 +236,8 @@ router.put('/:id/approve', authMiddleware, requirePermission('can_approve_paymen
   if (req.user.role !== 'admin') {
     notifyAdmins(
       db,
-      `🛡️ हेल्पर अपडेट: पेमेंट अप्रूव`,
-      `${req.user.name} (Helper) ने ${member?.name || 'सदस्य'} की ₹${payment.amount}${fineMsg}${repMsg} की पेमेंट (${payment.month}/${payment.year}) अप्रूव की है।`,
+      `🛡️ Co-Admin अपडेट: पेमेंट अप्रूव`,
+      `${req.user.name} (Co-Admin) ने ${member?.name || 'सदस्य'} की ₹${payment.amount}${fineMsg}${repMsg} की पेमेंट (${payment.month}/${payment.year}) अप्रूव की है।`,
       'info'
     );
   }
@@ -263,7 +263,7 @@ router.put('/:id/reject', authMiddleware, requirePermission('can_approve_payment
     return res.status(403).json({ error: 'सुरक्षा नियम: आप अपनी खुद की पेमेंट रिजेक्ट नहीं कर सकते।' });
   }
 
-  const actorTag = req.user.role === 'admin' ? '' : ` [Helper: ${req.user.name}]`;
+  const actorTag = req.user.role === 'admin' ? '' : ` [Co-Admin: ${req.user.name}]`;
   const finalRejectNote = `${admin_note || 'Rejected'}${actorTag}`.trim();
 
   db.prepare(`
@@ -275,8 +275,8 @@ router.put('/:id/reject', authMiddleware, requirePermission('can_approve_payment
   if (req.user.role !== 'admin') {
     notifyAdmins(
       db,
-      `🛡️ हेल्पर अपडेट: पेमेंट रिजेक्ट`,
-      `${req.user.name} (Helper) ने ${member?.name || 'सदस्य'} की ₹${payment.amount} पेमेंट रिजेक्ट की है। कारण: ${admin_note || '-'}`,
+      `🛡️ Co-Admin अपडेट: पेमेंट रिजेक्ट`,
+      `${req.user.name} (Co-Admin) ने ${member?.name || 'सदस्य'} की ₹${payment.amount} पेमेंट रिजेक्ट की है। कारण: ${admin_note || '-'}`,
       'info'
     );
   }

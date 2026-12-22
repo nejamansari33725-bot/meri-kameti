@@ -18,7 +18,7 @@ const ACTION_META = {
   member_edited: { icon: '✏️', label: 'सदस्य विवरण', cat: 'members', badge: 'bg-blue-100 text-blue-800 border-blue-200' },
   member_deleted: { icon: '🗑️', label: 'सदस्य हटाया', cat: 'members', badge: 'bg-rose-100 text-rose-800 border-rose-200' },
   password_reset: { icon: '🔑', label: 'पासवर्ड रीसेट', cat: 'members', badge: 'bg-purple-100 text-purple-800 border-purple-200' },
-  helper_permissions: { icon: '🛡️', label: 'हेल्पर पावर', cat: 'members', badge: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
+  helper_permissions: { icon: '🛡️', label: 'Co-Admin पावर', cat: 'members', badge: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
   winner_set: { icon: '🏆', label: 'विनर चयन', cat: 'committee', badge: 'bg-yellow-100 text-yellow-900 border-yellow-300' },
   unpaid_reminded: { icon: '⏰', label: 'किश्त रिमाइंडर', cat: 'committee', badge: 'bg-amber-100 text-amber-800 border-amber-200' },
   settings_updated: { icon: '⚙️', label: 'सेटिंग्स अपडेट', cat: 'committee', badge: 'bg-slate-100 text-slate-800 border-slate-300' }
@@ -103,7 +103,7 @@ export default function ActivityLog() {
             <span>📜</span> हिसाब एक्टिविटी लॉग (Audit Log)
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 mt-1">
-            कब, किसने (Main Admin या Helper) और क्या बदला — हर ज़रूरी एक्शन का पक्का रिकॉर्ड (अधिकतम 500 हालिया रिकॉर्ड)
+            कब, किसने (Main Admin या Co-Admin) और क्या बदला — हर ज़रूरी एक्शन का पक्का रिकॉर्ड (अधिकतम 500 हालिया रिकॉर्ड)
           </p>
         </div>
         <button
@@ -189,7 +189,7 @@ export default function ActivityLog() {
                             ? 'bg-indigo-100 text-indigo-800'
                             : 'bg-amber-100 text-amber-900'
                         }`}>
-                          {isHelper ? `🛡️ Helper: ${lg.actor_name}` : `👑 Admin: ${lg.actor_name}`}
+                          {isHelper ? `🛡️ Co-Admin: ${lg.actor_name}` : `👑 Admin: ${lg.actor_name}`}
                         </span>
                         <span>• 🕒 {formatLogTime(lg.created_at)}</span>
                       </div>

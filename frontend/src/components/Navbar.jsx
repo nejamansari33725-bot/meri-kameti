@@ -40,7 +40,7 @@ export default function Navbar() {
 
   const memberLinks = [
     { to: '/dashboard', label: '🏠 डैशबोर्ड / Dashboard' },
-    ...(hasAnyHelperPermission ? [{ to: '/helper', label: '🛡️ हेल्पर पैनल / Helper' }] : []),
+    ...(hasAnyHelperPermission ? [{ to: '/co-admin', label: '🛡️ को-एडमिन पैनल / Co-Admin' }] : []),
     ...(canApprovePayments ? [{ to: '/admin/approvals', label: '✅ अप्रूवल्स / Approvals', badge: pendingCount > 0 ? pendingCount : null }] : []),
     { to: '/pay', label: '💰 पेमेंट करें / Pay' },
     { to: '/history', label: '📋 मेरी पेमेंट्स / My Payments' },
@@ -86,7 +86,7 @@ export default function Navbar() {
                 )}
                 {!isAdmin && hasAnyHelperPermission && (
                   <span className="bg-indigo-400 text-slate-950 text-[10px] px-1.5 py-0.5 rounded-full font-black tracking-wide shadow-sm">
-                    HELPER
+                    CO-ADMIN
                   </span>
                 )}
               </div>

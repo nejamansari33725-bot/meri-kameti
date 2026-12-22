@@ -171,10 +171,10 @@ export default function HelperPanel() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span className="inline-flex items-center gap-1.5 bg-indigo-500/25 border border-indigo-300/30 px-3 py-1 rounded-full text-xs font-bold text-indigo-200">
-              <span>🛡️</span> Co-Manager / Helper Portal
+              <span>🛡️</span> Co-Admin Panel / को-एडमिन पैनल
             </span>
             <h1 className="text-2xl sm:text-3xl font-black mt-2">
-              नमस्ते {user?.name || 'Helper'}! 👋
+              नमस्ते {user?.name || 'Co-Admin'}! 👋
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 mt-1">
               Main Admin ने आपको नीचे दी गई जिम्मेदारियाँ दी हैं — आपका हर एक्शन Main Admin को दिखेगा।

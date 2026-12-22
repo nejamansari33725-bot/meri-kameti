@@ -53,8 +53,8 @@ router.put('/:id/approve-registration', authMiddleware, requirePermission('can_a
   if (req.user.role !== 'admin') {
     notifyAdmins(
       db,
-      `🛡️ हेल्पर अपडेट: नया सदस्य अप्रूव`,
-      `${req.user.name} (Helper) ने ${user.name} (${user.phone}) का अकाउंट अप्रूव किया है।`,
+      `🛡️ Co-Admin अपडेट: नया सदस्य अप्रूव`,
+      `${req.user.name} (Co-Admin) ने ${user.name} (${user.phone}) का अकाउंट अप्रूव किया है।`,
       'info'
     );
   }
@@ -75,8 +75,8 @@ router.put('/:id/reject-registration', authMiddleware, requirePermission('can_ap
   if (req.user.role !== 'admin') {
     notifyAdmins(
       db,
-      `🛡️ हेल्पर अपडेट: रजिस्ट्रेशन रिजेक्ट`,
-      `${req.user.name} (Helper) ने ${user.name} (${user.phone}) का रजिस्ट्रेशन रिजेक्ट किया है।`,
+      `🛡️ Co-Admin अपडेट: रजिस्ट्रेशन रिजेक्ट`,
+      `${req.user.name} (Co-Admin) ने ${user.name} (${user.phone}) का रजिस्ट्रेशन रिजेक्ट किया है।`,
       'info'
     );
   }
@@ -119,10 +119,10 @@ router.put('/:id/permissions', authMiddleware, adminOnly, async (req, res) => {
     createNotification(
       db,
       memberId,
-      enabledCount > 0 ? '🛡️ आपको कमिटी हेल्पर पावर मिली!' : 'ℹ️ हेल्पर पावर हटाई गई',
+      enabledCount > 0 ? '🛡️ आपको Co-Admin पावर मिली!' : 'ℹ️ Co-Admin पावर हटाई गई',
       enabledCount > 0
-        ? `Main Admin ने आपको Co-Manager / Helper की जिम्मेदारी दी है: ${grantedNames.join(', ')}। अब आपको ऐप में "🛡️ हेल्पर पैनल" दिखेगा।`
-        : 'Main Admin ने आपकी Helper / Co-Manager permissions हटा दी हैं।',
+        ? `Main Admin ने आपको Co-Admin (को-एडमिन) की जिम्मेदारी दी है: ${grantedNames.join(', ')}। अब आपको ऐप में "🛡️ को-एडमिन पैनल" दिखेगा।`
+        : 'Main Admin ने आपकी Co-Admin permissions हटा दी हैं।',
       'ledger_update'
     );
 
@@ -131,7 +131,7 @@ router.put('/:id/permissions', authMiddleware, adminOnly, async (req, res) => {
       req.user,
       'helper_permissions',
       member.name,
-      enabledCount > 0 ? `Helper पावर्स दी गईं: ${grantedNames.join(', ')}` : 'सभी Helper पावर्स हटाई गईं'
+      enabledCount > 0 ? `Co-Admin पावर्स दी गईं: ${grantedNames.join(', ')}` : 'सभी Co-Admin पावर्स हटाई गईं'
     );
 
     try {
@@ -140,8 +140,8 @@ router.put('/:id/permissions', authMiddleware, adminOnly, async (req, res) => {
 
     res.json({
       message: enabledCount > 0
-        ? `${member.name} को ${enabledCount} Helper पावर्स दे दी गईं! 🛡️✅`
-        : `${member.name} की सभी Helper पावर्स हटा दी गईं।`,
+        ? `${member.name} को ${enabledCount} Co-Admin पावर्स दे दी गईं! 🛡️✅`
+        : `${member.name} की सभी Co-Admin पावर्स हटा दी गईं।`,
       data: { permissions: parsePermissions(permValue) }
     });
   } catch (err) {
@@ -385,7 +385,7 @@ router.post('/:id/add-khata-entry', authMiddleware, requirePermission('can_add_c
       const repAmt = entry_type === 'repayment' ? numericAmount : 0;
 
       const defaultAdminNote = `${TYPE_LABELS[entry_type]} (${mName} ${y})`;
-      const actorTag = req.user.role === 'admin' ? 'Admin' : `Helper: ${req.user.name}`;
+      const actorTag = req.user.role === 'admin' ? 'Admin' : `Co-Admin: ${req.user.name}`;
       const result = db.prepare(`
         INSERT INTO payments (
           user_id, amount, late_fine, repayment_amount, reference_no, note,
@@ -432,8 +432,8 @@ router.post('/:id/add-khata-entry', authMiddleware, requirePermission('can_add_c
     if (req.user.role !== 'admin') {
       notifyAdmins(
         db,
-        `🛡️ हेल्पर अपडेट: नकद/खाता एंट्री`,
-        `${req.user.name} (Helper) ने ${member.name} के खाते में ${mName} ${y} के लिए ₹${numericAmount.toLocaleString('en-IN')} (${typeLabel}) जोड़ा है।`,
+        `🛡️ Co-Admin अपडेट: नकद/खाता एंट्री`,
+        `${req.user.name} (Co-Admin) ने ${member.name} के खाते में ${mName} ${y} के लिए ₹${numericAmount.toLocaleString('en-IN')} (${typeLabel}) जोड़ा है।`,
         'info'
       );
     }

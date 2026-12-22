@@ -85,7 +85,7 @@ export default function Members() {
     setSavingPerms(true)
     try {
       const res = await api.put(`/members/${permModal.id}/permissions`, { permissions: permValues })
-      toast.success(res.data?.message || 'Helper powers update ho gayi! 🛡️')
+      toast.success(res.data?.message || 'Co-Admin powers update ho gayi! 🛡️')
       setPermModal(null)
       fetchMembers()
     } catch (err) {
@@ -419,7 +419,7 @@ export default function Members() {
                           )}
                           {m.role !== 'admin' && Object.values(parseMemberPerms(m.permissions)).some(Boolean) && (
                             <span className="text-[10px] bg-indigo-100 text-indigo-800 border border-indigo-300 font-extrabold px-2 py-0.5 rounded-full">
-                              🛡️ Helper ({Object.values(parseMemberPerms(m.permissions)).filter(Boolean).length})
+                              🛡️ Co-Admin ({Object.values(parseMemberPerms(m.permissions)).filter(Boolean).length})
                             </span>
                           )}
                           {m.pending_payment_count > 0 && (
@@ -530,7 +530,7 @@ export default function Members() {
                                   ? 'bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700'
                                   : 'bg-indigo-50 text-indigo-800 border-indigo-200 hover:bg-indigo-100'
                               }`}
-                              title="इस सदस्य को Helper / Co-Manager पावर दें या हटाएं"
+                              title="इस सदस्य को Co-Admin पावर दें या हटाएं"
                             >
                               <span>🛡️</span> पावर दें
                             </button>
@@ -1220,14 +1220,14 @@ export default function Members() {
         </div>
       )}
 
-      {/* Co-Manager / Helper Permissions Modal (Main Admin Only) */}
+      {/* Co-Admin Permissions Modal (Main Admin Only) */}
       {permModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
           <div className="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl border-2 border-indigo-200 space-y-4 max-h-[92vh] overflow-y-auto">
             <div className="flex justify-between items-start">
               <div>
                 <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-100 text-indigo-800 border border-indigo-200">
-                  🛡️ हेल्पर / Co-Manager पावर दें
+                  🛡️ Co-Admin (को-एडमिन) पावर दें
                 </span>
                 <h2 className="text-xl font-black text-gray-900 mt-2">{permModal.name}</h2>
                 <p className="text-xs text-gray-500 font-mono">📱 {permModal.phone}</p>

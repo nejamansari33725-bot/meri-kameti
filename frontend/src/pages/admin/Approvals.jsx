@@ -38,7 +38,7 @@ export default function Approvals() {
     setActionLoading(true)
     try {
       await api.put(`/payments/${p.id}/approve`, {
-        admin_note: user?.role === 'admin' ? 'Quick Approved by Admin' : `Quick Approved by ${user?.name || 'Helper'}`,
+        admin_note: user?.role === 'admin' ? 'Quick Approved by Admin' : `Quick Approved by ${user?.name || 'Co-Admin'}`,
         late_fine: parseFloat(p.late_fine || 0)
       })
       toast.success(`✅ ${p.member_name} का ₹${p.amount} पेमेंट अप्रूव हो गया!`)

@@ -252,8 +252,8 @@ router.post('/remind-unpaid', authMiddleware, requirePermission('can_send_remind
       if (req.user.role !== 'admin') {
         notifyAdmins(
           db,
-          `🛡️ हेल्पर अपडेट: किश्त रिमाइंडर भेजे गए`,
-          `${req.user.name} (Helper) ने ${mName} ${y} के ${unpaidMembers.length} बाकी सदस्यों को रिमाइंडर भेजा है।`,
+          `🛡️ Co-Admin अपडेट: किश्त रिमाइंडर भेजे गए`,
+          `${req.user.name} (Co-Admin) ने ${mName} ${y} के ${unpaidMembers.length} बाकी सदस्यों को रिमाइंडर भेजा है।`,
           'info'
         );
       }

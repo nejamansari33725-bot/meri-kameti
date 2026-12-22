@@ -39,6 +39,7 @@ function AppRoutes() {
           <Route path="/history" element={<ProtectedRoute><PaymentHistory /></ProtectedRoute>} />
           <Route path="/ledger" element={<ProtectedRoute><KhataLedger /></ProtectedRoute>} />
           <Route path="/expenses" element={<ProtectedRoute><CommitteeExpenses /></ProtectedRoute>} />
+          <Route path="/co-admin" element={<ProtectedRoute anyHelperPermission><HelperPanel /></ProtectedRoute>} />
           <Route path="/helper" element={<ProtectedRoute anyHelperPermission><HelperPanel /></ProtectedRoute>} />
 
           {/* Admin routes */}

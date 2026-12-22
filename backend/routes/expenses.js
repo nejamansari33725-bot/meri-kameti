@@ -70,15 +70,15 @@ router.post('/', authMiddleware, requirePermission('can_add_expenses'), upload.s
     // Notify all active members about the committee expense
     const formattedAmt = numericAmount.toLocaleString('en-IN');
     const notifTitle = `💸 कमिटी खर्च जुड़ा: ₹${formattedAmt}`;
-    const byLabel = req.user.role === 'admin' ? 'एडमिन' : `${req.user.name} (Helper)`;
+    const byLabel = req.user.role === 'admin' ? 'एडमिन' : `${req.user.name} (Co-Admin)`;
     const notifMsg = `${byLabel} ने कमिटी खाते से ₹${formattedAmt} का खर्च जोड़ा है — "${cleanTitle}" (${cleanDate})${cleanNote ? ` • नोट: ${cleanNote}` : ''}। यह राशि कमिटी के नेट बैलेंस से कटेगी।`;
     const notifiedCount = notifyAllMembers(db, notifTitle, notifMsg, 'expense');
 
     if (req.user.role !== 'admin') {
       notifyAdmins(
         db,
-        `🛡️ हेल्पर अपडेट: कमिटी खर्च जुड़ा`,
-        `${req.user.name} (Helper) ने ₹${formattedAmt} का खर्च "${cleanTitle}" (${cleanDate}) जोड़ा है।`,
+        `🛡️ Co-Admin अपडेट: कमिटी खर्च जुड़ा`,
+        `${req.user.name} (Co-Admin) ने ₹${formattedAmt} का खर्च "${cleanTitle}" (${cleanDate}) जोड़ा है।`,
         'expense'
       );
     }

@@ -209,10 +209,10 @@ export default function MemberDashboard() {
             </Link>
             {hasAnyHelperPermission && (
               <Link
-                to="/helper"
+                to="/co-admin"
                 className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all shadow-lg shadow-indigo-600/30 flex items-center gap-2"
               >
-                <span>🛡️</span> हेल्पर पैनल / Co-Manager
+                <span>🛡️</span> को-एडमिन पैनल / Co-Admin
               </Link>
             )}
             <Link
