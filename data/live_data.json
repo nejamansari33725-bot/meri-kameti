@@ -14,6 +14,7 @@
       "custom_debit": 0,
       "custom_late_fine": 0,
       "custom_late_fine_due": 0,
+      "permissions": null,
       "created_at": "2026-10-30 05:42:53"
     },
     {
@@ -30,6 +31,7 @@
       "custom_debit": null,
       "custom_late_fine": null,
       "custom_late_fine_due": null,
+      "permissions": null,
       "created_at": "2026-10-30 05:42:53"
     },
     {
@@ -46,6 +48,7 @@
       "custom_debit": 0,
       "custom_late_fine": 0,
       "custom_late_fine_due": 0,
+      "permissions": null,
       "created_at": "2026-10-30 05:42:53"
     },
     {
@@ -62,6 +65,7 @@
       "custom_debit": 0,
       "custom_late_fine": 0,
       "custom_late_fine_due": 0,
+      "permissions": null,
       "created_at": "2026-10-30 12:12:11"
     },
     {
@@ -78,6 +82,7 @@
       "custom_debit": 0,
       "custom_late_fine": 0,
       "custom_late_fine_due": 0,
+      "permissions": null,
       "created_at": "2026-11-01 05:12:28"
     },
     {
@@ -94,6 +99,7 @@
       "custom_debit": null,
       "custom_late_fine": null,
       "custom_late_fine_due": null,
+      "permissions": null,
       "created_at": "2026-11-01 05:12:42"
     },
     {
@@ -110,6 +116,7 @@
       "custom_debit": null,
       "custom_late_fine": null,
       "custom_late_fine_due": null,
+      "permissions": null,
       "created_at": "2026-11-01 11:29:19"
     },
     {
@@ -126,6 +133,7 @@
       "custom_debit": null,
       "custom_late_fine": null,
       "custom_late_fine_due": null,
+      "permissions": null,
       "created_at": "2026-11-01 16:44:09"
     },
     {
@@ -142,6 +150,7 @@
       "custom_debit": 0,
       "custom_late_fine": 0,
       "custom_late_fine_due": 0,
+      "permissions": null,
       "created_at": "2026-11-01 18:07:23"
     },
     {
@@ -158,6 +167,7 @@
       "custom_debit": null,
       "custom_late_fine": null,
       "custom_late_fine_due": null,
+      "permissions": null,
       "created_at": "2026-11-02 06:02:32"
     },
     {
@@ -174,6 +184,7 @@
       "custom_debit": null,
       "custom_late_fine": null,
       "custom_late_fine_due": null,
+      "permissions": null,
       "created_at": "2026-11-04 05:02:31"
     },
     {
@@ -190,6 +201,7 @@
       "custom_debit": 0,
       "custom_late_fine": 0,
       "custom_late_fine_due": 0,
+      "permissions": null,
       "created_at": "2026-11-08 10:56:03"
     },
     {
@@ -206,6 +218,7 @@
       "custom_debit": 0,
       "custom_late_fine": 0,
       "custom_late_fine_due": 0,
+      "permissions": null,
       "created_at": "2026-11-09 17:09:34"
     },
     {
@@ -222,6 +235,7 @@
       "custom_debit": null,
       "custom_late_fine": null,
       "custom_late_fine_due": null,
+      "permissions": null,
       "created_at": "2026-11-10 14:46:34"
     },
     {
@@ -238,6 +252,7 @@
       "custom_debit": 0,
       "custom_late_fine": 0,
       "custom_late_fine_due": 0,
+      "permissions": null,
       "created_at": "2026-11-11 18:48:30"
     },
     {
@@ -254,6 +269,7 @@
       "custom_debit": null,
       "custom_late_fine": null,
       "custom_late_fine_due": null,
+      "permissions": null,
       "created_at": "2026-11-11 18:53:45"
     },
     {
@@ -270,6 +286,7 @@
       "custom_debit": null,
       "custom_late_fine": null,
       "custom_late_fine_due": null,
+      "permissions": null,
       "created_at": "2026-11-13 13:23:03"
     },
     {
@@ -286,6 +303,7 @@
       "custom_debit": null,
       "custom_late_fine": null,
       "custom_late_fine_due": null,
+      "permissions": null,
       "created_at": "2026-11-14 12:44:25"
     },
     {
@@ -302,6 +320,7 @@
       "custom_debit": null,
       "custom_late_fine": null,
       "custom_late_fine_due": null,
+      "permissions": null,
       "created_at": "2026-11-14 14:38:56"
     },
     {
@@ -318,6 +337,7 @@
       "custom_debit": null,
       "custom_late_fine": null,
       "custom_late_fine_due": null,
+      "permissions": null,
       "created_at": "2026-11-14 14:40:55"
     },
     {
@@ -334,6 +354,7 @@
       "custom_debit": null,
       "custom_late_fine": null,
       "custom_late_fine_due": null,
+      "permissions": null,
       "created_at": "2026-11-14 20:57:06"
     },
     {
@@ -350,6 +371,7 @@
       "custom_debit": null,
       "custom_late_fine": null,
       "custom_late_fine_due": null,
+      "permissions": null,
       "created_at": "2026-12-01 02:03:55"
     },
     {
@@ -366,6 +388,7 @@
       "custom_debit": null,
       "custom_late_fine": null,
       "custom_late_fine_due": null,
+      "permissions": null,
       "created_at": "2026-12-11 03:18:56"
     }
   ],
@@ -1046,7 +1069,7 @@
     },
     {
       "key": "total_months",
-      "value": ""
+      "value": "80"
     },
     {
       "key": "rules_note",
@@ -4437,5 +4460,5 @@
       "created_at": "2026-12-18 13:18:19"
     }
   ],
-  "exported_at": "2026-12-22T07:13:50.011Z"
+  "exported_at": "2026-12-22T08:58:57.492Z"
 }
