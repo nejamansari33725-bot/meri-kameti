@@ -4405,6 +4405,24 @@
       "type": "expense",
       "is_read": 0,
       "created_at": "2026-12-18 13:18:19"
+    },
+    {
+      "id": 373,
+      "user_id": 15,
+      "title": "⏰ किश्त रिमाइंडर — Dec 2026",
+      "message": "MD Faiyaz Ansari जी, Dec 2026 की कमिटी किश्त अभी बाकी है। कृपया समय पर पेमेंट करके रसीद अपलोड करें।",
+      "type": "payment_reminder",
+      "is_read": 0,
+      "created_at": "2026-12-22 07:13:49"
+    },
+    {
+      "id": 374,
+      "user_id": 7,
+      "title": "⏰ किश्त रिमाइंडर — Dec 2026",
+      "message": "Md samir Ansari जी, Dec 2026 की कमिटी किश्त अभी बाकी है। कृपया समय पर पेमेंट करके रसीद अपलोड करें।",
+      "type": "payment_reminder",
+      "is_read": 0,
+      "created_at": "2026-12-22 07:13:49"
     }
   ],
   "committee_expenses": [
@@ -4419,5 +4437,5 @@
       "created_at": "2026-12-18 13:18:19"
     }
   ],
-  "exported_at": "2026-12-22T05:05:51.682Z"
+  "exported_at": "2026-12-22T07:13:50.011Z"
 }
