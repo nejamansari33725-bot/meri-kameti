@@ -64,6 +64,14 @@ router.get('/summary', authMiddleware, (req, res) => {
   const members = getMembersWithLedger(db);
   const totals = calculateOverallTotals(members, db);
 
+  const completedRoundsRow = db.prepare(`
+    SELECT COUNT(id) as count FROM committee_rounds WHERE winner_user_id IS NOT NULL
+  `).get();
+
+  const settingsRows = db.prepare('SELECT key, value FROM settings').all();
+  const settingsMap = {};
+  settingsRows.forEach(r => { settingsMap[r.key] = r.value; });
+
   res.json({
     data: {
       month, year,
@@ -73,6 +81,14 @@ router.get('/summary', authMiddleware, (req, res) => {
       winner: winner || null,
       totalMembers: totalMembers.count,
       paidMembers: paidMembers.count,
+      completedRounds: completedRoundsRow?.count || 0,
+      rules: {
+        monthly_amount: settingsMap.monthly_amount || '',
+        due_day: settingsMap.due_day || '',
+        total_months: settingsMap.total_months || '',
+        default_late_fine: settingsMap.default_late_fine || '0',
+        rules_note: settingsMap.rules_note || ''
+      },
       overallTotalCredit: totals.overallTotalCredit,
       overallTotalLateFine: totals.overallTotalLateFine,
       overallTotalLateFineDue: totals.overallTotalLateFineDue,
@@ -167,18 +183,69 @@ router.get('/members-status', authMiddleware, adminOnly, (req, res) => {
   if (!month || !year) return res.status(400).json({ error: 'Month aur year daalen.' });
 
   const members = db.prepare(`
-    SELECT u.id, u.name, u.phone, u.profile_photo,
+    SELECT u.id, u.name, u.phone, u.role, u.profile_photo,
       COALESCE((
         SELECT SUM(amount) FROM payments 
         WHERE user_id = u.id AND month = ? AND year = ? AND status = 'approved'
       ), 0) as amount,
+      COALESCE((
+        SELECT COUNT(id) FROM payments
+        WHERE user_id = u.id AND month = ? AND year = ? AND status = 'pending'
+      ), 0) as pending_count,
       (SELECT COUNT(id) FROM committee_rounds WHERE winner_user_id = u.id) as previous_wins
     FROM users u
     WHERE u.status = 'active'
     ORDER BY u.name ASC
-  `).all(parseInt(month), parseInt(year));
+  `).all(parseInt(month), parseInt(year), parseInt(month), parseInt(year));
 
   res.json({ data: members });
+});
+
+// Send in-app payment reminder notification to all unpaid active members for a month (Admin Only)
+router.post('/remind-unpaid', authMiddleware, adminOnly, (req, res) => {
+  try {
+    const now = new Date();
+    const m = parseInt(req.body?.month, 10) || (now.getMonth() + 1);
+    const y = parseInt(req.body?.year, 10) || now.getFullYear();
+    const mName = MONTH_NAMES[m] || m;
+
+    const unpaidMembers = db.prepare(`
+      SELECT u.id, u.name, u.phone
+      FROM users u
+      WHERE u.status = 'active'
+        AND u.role = 'member'
+        AND COALESCE((
+          SELECT SUM(amount) FROM payments
+          WHERE user_id = u.id AND month = ? AND year = ? AND status = 'approved'
+        ), 0) <= 0
+      ORDER BY u.name ASC
+    `).all(m, y);
+
+    for (const member of unpaidMembers) {
+      insertNotificationRaw(
+        db,
+        member.id,
+        `⏰ किश्त रिमाइंडर — ${mName} ${y}`,
+        `${member.name} जी, ${mName} ${y} की कमिटी किश्त अभी बाकी है। कृपया समय पर पेमेंट करके रसीद अपलोड करें।`,
+        'payment_reminder'
+      );
+    }
+
+    if (unpaidMembers.length > 0) {
+      trimNotifications(db);
+    }
+
+    res.json({
+      message: unpaidMembers.length > 0
+        ? `सभी ${unpaidMembers.length} बाकी सदस्यों को रिमाइंडर नोटिफिकेशन भेज दिया गया! ⏰🔔`
+        : `${mName} ${y} में किसी भी सदस्य की किश्त बाकी नहीं है! 🎉`,
+      remindedCount: unpaidMembers.length,
+      unpaidMembers
+    });
+  } catch (err) {
+    console.error('Remind unpaid error:', err);
+    res.status(500).json({ error: 'रिमाइंडर भेजने में समस्या आई: ' + err.message });
+  }
 });
 
 // Member Apply for Committee Payout / Bid

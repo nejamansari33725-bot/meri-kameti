@@ -5,6 +5,33 @@ const fs = require('fs');
 const path = require('path');
 const db = require('../database');
 const { authMiddleware, adminOnly } = require('../middleware/auth');
+const { getMembersWithLedger, calculateOverallTotals } = require('../utils/ledger');
+
+function safePdfText(val) {
+  if (val === null || val === undefined) return '';
+  return String(val).replace(/[^\x20-\x7E]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function csvCell(val) {
+  if (val === null || val === undefined) return '""';
+  const str = String(val).replace(/"/g, '""');
+  return `"${str}"`;
+}
+
+function getMonthExpenses(m, y) {
+  const prefix = `${y}-${String(m).padStart(2, '0')}`;
+  try {
+    return db.prepare(`
+      SELECT ce.*, u.name as created_by_name
+      FROM committee_expenses ce
+      LEFT JOIN users u ON ce.created_by = u.id
+      WHERE ce.expense_date LIKE ?
+      ORDER BY ce.expense_date DESC, ce.id DESC
+    `).all(`${prefix}%`);
+  } catch (e) {
+    return [];
+  }
+}
 
 const BACKUP_SECRET = process.env.BACKUP_SECRET || 'mera_kameti_backup_secret_9988';
 
@@ -56,6 +83,9 @@ router.get('/monthly', authMiddleware, adminOnly, (req, res) => {
     ? (winner.payout_amount > 0 ? winner.payout_amount : winner.total_collected)
     : 0;
 
+  const expenses = getMonthExpenses(m, y);
+  const totalExpense = expenses.reduce((sum, ex) => sum + (parseFloat(ex.amount) || 0), 0);
+
   res.json({
     data: {
       month: m, year: y,
@@ -63,6 +93,8 @@ router.get('/monthly', authMiddleware, adminOnly, (req, res) => {
       totalCollected: totalApproved.total,
       winner: winner || null,
       payoutAmount: payout,
+      expenses,
+      totalExpense,
       payments
     }
   });
@@ -100,6 +132,10 @@ router.get('/pdf', authMiddleware, adminOnly, (req, res) => {
     ? (winner.payout_amount > 0 ? winner.payout_amount : winner.total_collected)
     : 0;
 
+  const expenses = getMonthExpenses(m, y);
+  const totalExpense = expenses.reduce((sum, ex) => sum + (parseFloat(ex.amount) || 0), 0);
+  const overallTotals = calculateOverallTotals(getMembersWithLedger(db), db);
+
   // Generate PDF
   const doc = new PDFDocument({ margin: 40 });
   res.setHeader('Content-Type', 'application/pdf');
@@ -112,11 +148,13 @@ router.get('/pdf', authMiddleware, adminOnly, (req, res) => {
   doc.moveDown();
 
   // Summary box
-  doc.fontSize(12).fillColor('#000');
+  doc.fontSize(11).fillColor('#000');
   doc.text(`Total Credit (Approved Collection): Rs. ${totalApproved.total.toFixed(2)}`);
   doc.text(`Total Debit (Payout to Winner): Rs. ${payout.toFixed(2)}`);
-  doc.text(`Winner: ${winner ? `${winner.winner_name} (Rs. ${payout})` : 'Not announced yet'}`);
-  doc.text(`Total Submissions: ${payments.length}`);
+  doc.text(`Committee Expenses (${MONTH_NAMES[m]} ${y}): Rs. ${totalExpense.toFixed(2)}`);
+  doc.text(`Overall Club Net Balance: Rs. ${overallTotals.overallNetBalance.toFixed(2)}`);
+  doc.text(`Winner: ${winner ? `${safePdfText(winner.winner_name) || 'Member'} (Rs. ${payout})` : 'Not announced yet'}`);
+  doc.text(`Total Payment Submissions: ${payments.length}`);
   doc.moveDown();
 
   // Table header
@@ -124,16 +162,129 @@ router.get('/pdf', authMiddleware, adminOnly, (req, res) => {
   doc.fillColor('#000').moveDown(0.5);
 
   payments.forEach((p, i) => {
-    const statusSymbol = p.status === 'approved' ? '✓' : p.status === 'rejected' ? '✗' : '⏳';
-    doc.fontSize(10).text(
-      `${i + 1}. ${p.member_name} (${p.member_phone}) | Rs. ${p.amount} | ${statusSymbol} ${p.status.toUpperCase()} | Ref: ${p.reference_no || '-'}`
+    const statusTag = p.status === 'approved' ? '[APPROVED]' : p.status === 'rejected' ? '[REJECTED]' : '[PENDING]';
+    const memberLabel = safePdfText(p.member_name) || `Member #${p.user_id}`;
+    doc.fontSize(9.5).text(
+      `${i + 1}. ${memberLabel} (${p.member_phone}) | Rs. ${p.amount} | ${statusTag} | Ref: ${safePdfText(p.reference_no) || '-'}`
     );
   });
+
+  if (expenses.length > 0) {
+    doc.moveDown();
+    doc.fontSize(11).fillColor('#dc2626').text('Committee Expenses (This Month):', { underline: true });
+    doc.fillColor('#000').moveDown(0.5);
+    expenses.forEach((ex, i) => {
+      const expTitle = safePdfText(ex.title) || `Expense #${ex.id}`;
+      const expNote = safePdfText(ex.note);
+      doc.fontSize(9.5).text(
+        `${i + 1}. ${exp.expense_date} | ${expTitle} | Rs. ${parseFloat(ex.amount || 0).toFixed(2)}${expNote ? ` | Note: ${expNote}` : ''}`
+      );
+    });
+  }
 
   doc.moveDown();
   doc.fontSize(9).fillColor('#888').text(`Generated on: ${new Date().toLocaleString()}`, { align: 'right' });
 
   doc.end();
+});
+
+// Export CSV (Excel-compatible UTF-8 BOM) for Full Khata Ledger or Monthly Report
+router.get('/export-csv', authMiddleware, adminOnly, (req, res) => {
+  try {
+    const exportType = req.query.type === 'monthly' ? 'monthly' : 'ledger';
+    const lines = [];
+
+    if (exportType === 'monthly') {
+      const now = new Date();
+      const m = parseInt(req.query.month, 10) || (now.getMonth() + 1);
+      const y = parseInt(req.query.year, 10) || now.getFullYear();
+      const payments = db.prepare(`
+        SELECT p.*, u.name as member_name, u.phone as member_phone
+        FROM payments p
+        JOIN users u ON p.user_id = u.id
+        WHERE p.month = ? AND p.year = ?
+        ORDER BY u.name
+      `).all(m, y);
+      const expenses = getMonthExpenses(m, y);
+
+      lines.push(['Apna Club Monthly Report', `${MONTH_NAMES[m]} ${y}`].map(csvCell).join(','));
+      lines.push('');
+      lines.push(['Member Name', 'Phone', 'Installment (Rs)', 'Late Fine (Rs)', 'Repayment (Rs)', 'Status', 'UTR / Reference', 'Submitted At'].map(csvCell).join(','));
+      for (const p of payments) {
+        lines.push([
+          p.member_name,
+          p.member_phone,
+          p.amount || 0,
+          p.late_fine || 0,
+          p.repayment_amount || 0,
+          p.status,
+          p.reference_no || '',
+          p.submitted_at || ''
+        ].map(csvCell).join(','));
+      }
+
+      lines.push('');
+      lines.push(['Committee Expenses', `${MONTH_NAMES[m]} ${y}`].map(csvCell).join(','));
+      lines.push(['Date', 'Title', 'Amount (Rs)', 'Note'].map(csvCell).join(','));
+      for (const ex of expenses) {
+        lines.push([ex.expense_date, ex.title, ex.amount || 0, ex.note || ''].map(csvCell).join(','));
+      }
+
+      const csvBody = '\uFEFF' + lines.join('\r\n');
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename=apna-club-${MONTH_NAMES[m]}-${y}.csv`);
+      return res.send(csvBody);
+    }
+
+    // Full Khata Ledger CSV
+    const members = getMembersWithLedger(db);
+    const totals = calculateOverallTotals(members, db);
+    let allExpenses = [];
+    try {
+      allExpenses = db.prepare('SELECT * FROM committee_expenses ORDER BY expense_date DESC, id DESC').all();
+    } catch (e) {}
+
+    lines.push(['Apna Club - Full Khata Ledger Export', new Date().toISOString().slice(0, 10)].map(csvCell).join(','));
+    lines.push('');
+    lines.push(['Overall Summary', 'Amount (Rs)'].map(csvCell).join(','));
+    lines.push(['Total Credit (Installments)', totals.overallTotalCredit].map(csvCell).join(','));
+    lines.push(['Total Late Fine Collected', totals.overallTotalLateFine].map(csvCell).join(','));
+    lines.push(['Total Late Fine Due', totals.overallTotalLateFineDue].map(csvCell).join(','));
+    lines.push(['Total Winner Payout (Debit)', totals.overallTotalDebit].map(csvCell).join(','));
+    lines.push(['Total Committee Expenses', totals.overallTotalExpense].map(csvCell).join(','));
+    lines.push(['Club Net Balance', totals.overallNetBalance].map(csvCell).join(','));
+
+    lines.push('');
+    lines.push(['Member Name', 'Phone', 'Role', 'Status', 'Total Credit (Rs)', 'Late Fine Paid (Rs)', 'Late Fine Due (Rs)', 'Total Debit (Rs)', 'Rounds Won'].map(csvCell).join(','));
+    for (const mem of members) {
+      lines.push([
+        mem.name,
+        mem.phone,
+        mem.role,
+        mem.status,
+        mem.total_credit || 0,
+        mem.total_late_fine || 0,
+        mem.late_fine_due || 0,
+        mem.total_debit || 0,
+        mem.rounds_won_info || '0'
+      ].map(csvCell).join(','));
+    }
+
+    lines.push('');
+    lines.push(['Committee Expenses History'].map(csvCell).join(','));
+    lines.push(['Date', 'Title', 'Amount (Rs)', 'Note'].map(csvCell).join(','));
+    for (const ex of allExpenses) {
+      lines.push([ex.expense_date, ex.title, ex.amount || 0, ex.note || ''].map(csvCell).join(','));
+    }
+
+    const csvBody = '\uFEFF' + lines.join('\r\n');
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename=apna-club-full-ledger-${new Date().toISOString().slice(0, 10)}.csv`);
+    return res.send(csvBody);
+  } catch (err) {
+    console.error('Export CSV error:', err);
+    res.status(500).json({ error: 'CSV निर्यात करने में त्रुटि: ' + err.message });
+  }
 });
 
 // Full database JSON backup (For Admin UI and Cloud Migration)

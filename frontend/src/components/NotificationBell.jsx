@@ -15,12 +15,14 @@ const TYPE_ICONS = {
   account_approved: '🎉',
   ledger_update: 'ℹ️',
   expense: '💸',
+  payment_reminder: '⏰',
   admin_broadcast: '📢',
   info: '🔔'
 }
 
 function getTargetRoute(type, isAdmin) {
   if (type === 'expense') return '/expenses'
+  if (type === 'payment_reminder') return '/pay'
   if (isAdmin) {
     if (type === 'payment_pending') return '/admin/approvals'
     if (type === 'payout_request' || type === 'winner_announced') return '/admin/committee'

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api, { getImageUrl } from '../../api/axios'
 import { useAuth } from '../../context/AuthContext'
+import KametiRulesCard from '../../components/KametiRulesCard'
 import { getYearOptions } from '../../utils/dateOptions'
 
 const MONTH_NAMES = ['', 'January', 'February', 'March', 'April', 'May', 'June',
@@ -579,6 +580,9 @@ export default function MemberDashboard() {
           </div>
         </div>
       )}
+
+      {/* Kameti Rules & Progress Card */}
+      <KametiRulesCard summary={summary} />
 
       {/* Recent Payments Stream */}
       <div className="card shadow-lg border border-slate-100">

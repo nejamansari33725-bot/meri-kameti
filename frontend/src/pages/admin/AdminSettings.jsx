@@ -14,6 +14,10 @@ export default function AdminSettings() {
     upi_name: 'Nizam Ansari',
     qr_code_url: '/upi-qr.png',
     default_late_fine: '0',
+    monthly_amount: '',
+    due_day: '',
+    total_months: '',
+    rules_note: '',
     whatsapp_group_link: 'https://chat.whatsapp.com/GRIBOkERb9E4nly5vDJKcG?s=cl&p=a&mlu=4&ilr=4&iam=2'
   })
   const [qrFile, setQrFile] = useState(null)
@@ -144,6 +148,10 @@ export default function AdminSettings() {
       formData.append('upi_id', settings.upi_id)
       formData.append('upi_name', settings.upi_name)
       formData.append('default_late_fine', settings.default_late_fine)
+      formData.append('monthly_amount', settings.monthly_amount || '')
+      formData.append('due_day', settings.due_day || '')
+      formData.append('total_months', settings.total_months || '')
+      formData.append('rules_note', settings.rules_note || '')
       formData.append('whatsapp_group_link', settings.whatsapp_group_link || '')
       if (qrFile) {
         formData.append('qr_image', qrFile)
@@ -314,6 +322,67 @@ export default function AdminSettings() {
                   value={settings.upi_name || ''}
                   onChange={e => setSettings({ ...settings, upi_name: e.target.value })}
                   required
+                />
+              </div>
+            </div>
+
+            {/* Kameti Rules & Schedule */}
+            <div className="p-4 bg-amber-50/50 rounded-2xl border border-amber-200 space-y-3">
+              <div className="text-sm font-bold text-amber-950 flex items-center gap-2">
+                <span>📜</span> कमिटी नियम व प्रगति सेटिंग्स (Dashboard पर सभी को दिखेंगी)
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">
+                    मासिक किश्त राशि (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    className="input bg-white"
+                    placeholder="e.g. 1000 या 2000"
+                    value={settings.monthly_amount || ''}
+                    onChange={e => setSettings({ ...settings, monthly_amount: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">
+                    किश्त अंतिम तारीख (हर माह)
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="31"
+                    className="input bg-white"
+                    placeholder="e.g. 10"
+                    value={settings.due_day || ''}
+                    onChange={e => setSettings({ ...settings, due_day: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">
+                    कुल कमिटी महीने (Rounds)
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    className="input bg-white"
+                    placeholder="e.g. 20"
+                    value={settings.total_months || ''}
+                    onChange={e => setSettings({ ...settings, total_months: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                  अतिरिक्त नियम / संदेश (वैकल्पिक)
+                </label>
+                <input
+                  type="text"
+                  className="input bg-white"
+                  placeholder="जैसे: हर माह की 10 तारीख तक किश्त जमा करना अनिवार्य है..."
+                  value={settings.rules_note || ''}
+                  onChange={e => setSettings({ ...settings, rules_note: e.target.value })}
                 />
               </div>
             </div>

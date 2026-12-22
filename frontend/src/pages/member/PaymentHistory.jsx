@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react'
 import api, { getImageUrl } from '../../api/axios'
+import { useAuth } from '../../context/AuthContext'
+import ReceiptPreviewModal from '../../components/ReceiptPreviewModal'
 
 const MONTH_NAMES = ['', 'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December']
 
 export default function PaymentHistory() {
+  const { user } = useAuth()
   const [payments, setPayments] = useState([])
   const [loading, setLoading] = useState(true)
+  const [selectedReceipt, setSelectedReceipt] = useState(null)
 
   useEffect(() => {
     api.get('/payments/my').then(res => setPayments(res.data.data)).finally(() => setLoading(false))
@@ -73,17 +77,28 @@ export default function PaymentHistory() {
                       <td className="py-3 px-3 font-mono text-xs text-slate-500">
                         {p.reference_no || '—'}
                       </td>
-                      <td className="py-3 px-3 text-center">
-                        {p.screenshot_path ? (
-                          <a
-                            href={getImageUrl(p.screenshot_path)}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-emerald-600 hover:text-emerald-700 hover:underline font-bold text-xs"
-                          >
-                            📸 देखें / View
-                          </a>
-                        ) : '—'}
+                      <td className="py-3 px-3 text-center whitespace-nowrap">
+                        <div className="flex items-center justify-center gap-2">
+                          {p.screenshot_path ? (
+                            <a
+                              href={getImageUrl(p.screenshot_path)}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-emerald-600 hover:text-emerald-700 hover:underline font-bold text-xs"
+                            >
+                              📸 देखें
+                            </a>
+                          ) : '—'}
+                          {p.status === 'approved' && (
+                            <button
+                              type="button"
+                              onClick={() => setSelectedReceipt(p)}
+                              className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-1 rounded-lg font-bold text-[11px]"
+                            >
+                              🧾 स्लिप
+                            </button>
+                          )}
+                        </div>
                       </td>
                       <td className="py-3 px-3 text-center whitespace-nowrap">
                         <span className={`px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
@@ -105,6 +120,13 @@ export default function PaymentHistory() {
           </div>
         )}
       </div>
+
+      <ReceiptPreviewModal
+        payment={selectedReceipt}
+        memberName={user?.name}
+        memberPhone={user?.phone}
+        onClose={() => setSelectedReceipt(null)}
+      />
     </div>
   )
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api, { getImageUrl } from '../../api/axios'
+import KametiRulesCard from '../../components/KametiRulesCard'
 
 const MONTH_NAMES = ['', 'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December']
@@ -24,6 +25,11 @@ export default function AdminDashboard() {
   const [broadcastTitle, setBroadcastTitle] = useState('')
   const [broadcastMessage, setBroadcastMessage] = useState('')
   const [sendingBroadcast, setSendingBroadcast] = useState(false)
+
+  // Monthly Unpaid Members & 1-Click Reminder
+  const [membersStatus, setMembersStatus] = useState([])
+  const [showUnpaidList, setShowUnpaidList] = useState(false)
+  const [sendingReminders, setSendingReminders] = useState(false)
 
   const handleSendBroadcast = async (alsoWhatsApp = false) => {
     if (!broadcastTitle.trim() || !broadcastMessage.trim()) {
@@ -52,16 +58,37 @@ export default function AdminDashboard() {
   }
 
   const loadAllData = () => {
+    const curNow = new Date()
+    const curM = curNow.getMonth() + 1
+    const curY = curNow.getFullYear()
     Promise.all([
       api.get('/committee/summary'),
       api.get('/payments/pending'),
-      api.get('/members/pending-registrations')
-    ]).then(([s, p, m]) => {
+      api.get('/members/pending-registrations'),
+      api.get(`/committee/members-status?month=${curM}&year=${curY}`)
+    ]).then(([s, p, m, st]) => {
       setSummary(s.data.data)
       setPendingPayments(p.data.data || [])
       setPendingMembers(m.data.data || [])
+      setMembersStatus(st.data.data || [])
     }).catch(err => console.error(err))
     .finally(() => setLoading(false))
+  }
+
+  const handleRemindAllUnpaid = async () => {
+    if (!summary) return
+    setSendingReminders(true)
+    try {
+      const res = await api.post('/committee/remind-unpaid', {
+        month: summary.month,
+        year: summary.year
+      })
+      toast.success(res.data?.message || 'सभी बाकी सदस्यों को रिमाइंडर भेज दिया गया! ⏰')
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'रिमाइंडर भेजने में समस्या आई।')
+    } finally {
+      setSendingReminders(false)
+    }
   }
 
   useEffect(() => {
@@ -667,6 +694,95 @@ export default function AdminDashboard() {
           </div>
         </div>
       )}
+
+      {/* Unpaid Members This Month + 1-Click Reminders */}
+      {summary && (() => {
+        const unpaidMembers = membersStatus.filter(m => m.role !== 'admin' && parseFloat(m.amount || 0) <= 0)
+        const mLabel = `${MONTH_NAMES[summary.month] || summary.month} ${summary.year}`
+        return (
+          <div className="card border border-amber-200 bg-gradient-to-br from-amber-50/50 via-white to-rose-50/30 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                  <span>⏰</span> {mLabel} — किश्त बाकी सूची ({unpaidMembers.length} सदस्य बाकी)
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  जिन सदस्यों की इस माह की किश्त अभी स्वीकृत नहीं हुई है — 1-क्लिक में रिमाइंडर भेजें
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {unpaidMembers.length > 0 && (
+                  <button
+                    type="button"
+                    disabled={sendingReminders}
+                    onClick={handleRemindAllUnpaid}
+                    className="bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm flex items-center gap-1.5"
+                  >
+                    <span>🔔</span> {sendingReminders ? 'भेज रहे हैं...' : `सभी ${unpaidMembers.length} को ऐप रिमाइंडर भेजें`}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowUnpaidList(!showUnpaidList)}
+                  className="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs px-3 py-2 rounded-xl"
+                >
+                  {showUnpaidList ? '▲ सूची छुपाएं' : `▼ सूची देखें (${unpaidMembers.length})`}
+                </button>
+              </div>
+            </div>
+
+            {showUnpaidList && (
+              unpaidMembers.length === 0 ? (
+                <div className="text-center py-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-bold text-emerald-800">
+                  🎉 शानदार! {mLabel} में सभी सदस्यों ने अपनी किश्त जमा कर दी है।
+                </div>
+              ) : (
+                <div className="divide-y divide-amber-100 max-h-72 overflow-y-auto bg-white/80 rounded-xl border border-amber-100 px-3">
+                  {unpaidMembers.map(m => {
+                    const cleanPhone = String(m.phone || '').replace(/\D/g, '')
+                    const waPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone
+                    const msg = `⏰ *APNA CLUB — किश्त रिमाइंडर*\nनमस्ते ${m.name} जी,\n${mLabel} की कमिटी किश्त अभी बाकी है। कृपया समय पर जमा कर दें।\n👉 पेमेंट लिंक: https://apnaclub.vercel.app/pay`
+                    const waUrl = waPhone
+                      ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
+                      : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`
+
+                    return (
+                      <div key={m.id} className="py-2.5 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <span className="font-bold text-sm text-slate-900">{m.name}</span>
+                          <span className="text-xs font-mono text-slate-500">({m.phone})</span>
+                          {m.pending_count > 0 ? (
+                            <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                              ⏳ रसीद अप्रूवल पेंडिंग
+                            </span>
+                          ) : (
+                            <span className="bg-rose-100 text-rose-700 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                              ❌ बाकी
+                            </span>
+                          )}
+                        </div>
+
+                        <a
+                          href={waUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm flex items-center gap-1"
+                        >
+                          <span>💬</span> WhatsApp रिमाइंडर
+                        </a>
+                      </div>
+                    )
+                  })}
+                </div>
+              )
+            )}
+          </div>
+        )
+      })()}
+
+      {/* Kameti Rules & Progress Card */}
+      <KametiRulesCard summary={summary} isAdmin />
 
       {/* Quick Action Navigation Tiles */}
       <div>

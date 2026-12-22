@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import api, { getImageUrl } from '../../api/axios'
 import { getYearOptions } from '../../utils/dateOptions'
+import LuckyDrawWheel from '../../components/LuckyDrawWheel'
 
 const MONTH_NAMES = ['', 'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December']
@@ -163,6 +164,16 @@ export default function CommitteeWinner() {
           </button>
         </div>
       )}
+
+      {/* Digital Lucky Draw Wheel */}
+      <LuckyDrawWheel
+        allMembers={allMembers}
+        monthName={MONTH_NAMES[month]}
+        year={year}
+        payoutDisplay={payoutInput || totalThisMonthPaid}
+        saving={saving}
+        onConfirmWinner={(id, name) => setWinner(id, name)}
+      />
 
       {/* ONLY APPLIED MEMBERS SECTION */}
       <div className="card border-2 border-emerald-300 bg-gradient-to-br from-emerald-50/40 via-white to-amber-50/30">

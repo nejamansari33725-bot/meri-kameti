@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import toast from 'react-hot-toast'
 import api, { getImageUrl } from '../api/axios'
+import { useAuth } from '../context/AuthContext'
+import ReceiptPreviewModal from '../components/ReceiptPreviewModal'
 
 const MONTH_NAMES = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 export default function KhataLedger() {
+  const { user } = useAuth()
+  const isAdmin = user?.role === 'admin'
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -13,6 +18,26 @@ export default function KhataLedger() {
   const [statement, setStatement] = useState(null)
   const [statementLoading, setStatementLoading] = useState(false)
   const [activeTab, setActiveTab] = useState('members') // 'members' | 'transactions'
+  const [selectedReceipt, setSelectedReceipt] = useState(null)
+  const [csvLoading, setCsvLoading] = useState(false)
+
+  const downloadLedgerCsv = async () => {
+    setCsvLoading(true)
+    try {
+      const res = await api.get('/reports/export-csv?type=ledger', { responseType: 'blob' })
+      const url = window.URL.createObjectURL(new Blob([res.data], { type: 'text/csv;charset=utf-8;' }))
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `apna-club-full-ledger-${new Date().toISOString().slice(0, 10)}.csv`
+      a.click()
+      window.URL.revokeObjectURL(url)
+      toast.success('पूरा खाता Excel/CSV डाउनलोड हो गया! 📊')
+    } catch {
+      toast.error('CSV डाउनलोड नहीं हो पाया।')
+    } finally {
+      setCsvLoading(false)
+    }
+  }
 
   const fetchLedger = () => {
     setLoading(true)
@@ -65,12 +90,23 @@ export default function KhataLedger() {
               सभी सदस्यों का कुल जमा (Credit), लेट फाइन, और कुल उठाया गया (Debit) हिसाब-किताब
             </p>
           </div>
-          <button
-            onClick={fetchLedger}
-            className="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg text-sm font-medium backdrop-blur transition-all flex items-center gap-1.5"
-          >
-            🔄 रिफ्रेश करें
-          </button>
+          <div className="flex flex-wrap gap-2">
+            {isAdmin && (
+              <button
+                onClick={downloadLedgerCsv}
+                disabled={csvLoading}
+                className="bg-emerald-500/30 hover:bg-emerald-500/40 text-white px-4 py-2 rounded-lg text-sm font-semibold backdrop-blur transition-all flex items-center gap-1.5 border border-white/20"
+              >
+                {csvLoading ? '⏳ डाउनलोड...' : '📊 Excel / CSV'}
+              </button>
+            )}
+            <button
+              onClick={fetchLedger}
+              className="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg text-sm font-medium backdrop-blur transition-all flex items-center gap-1.5"
+            >
+              🔄 रिफ्रेश करें
+            </button>
+          </div>
         </div>
       </div>
 
@@ -499,17 +535,29 @@ export default function KhataLedger() {
                               {new Date(p.submitted_at).toLocaleDateString()}
                             </span>
                           </div>
-                          <div className="text-right">
-                            <span className="font-bold text-green-700 block">
-                              + ₹ {p.amount?.toLocaleString('en-IN')}
-                            </span>
-                            <span className={`inline-block px-1.5 py-0.5 rounded text-[10px] ${
-                              p.status === 'approved' ? 'bg-green-100 text-green-700' :
-                              p.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
-                              'bg-red-100 text-red-700'
-                            }`}>
-                              {p.status}
-                            </span>
+                          <div className="text-right flex items-center gap-2">
+                            <div>
+                              <span className="font-bold text-green-700 block">
+                                + ₹ {p.amount?.toLocaleString('en-IN')}
+                              </span>
+                              <span className={`inline-block px-1.5 py-0.5 rounded text-[10px] ${
+                                p.status === 'approved' ? 'bg-green-100 text-green-700' :
+                                p.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
+                                'bg-red-100 text-red-700'
+                              }`}>
+                                {p.status}
+                              </span>
+                            </div>
+                            {p.status === 'approved' && (
+                              <button
+                                type="button"
+                                onClick={() => setSelectedReceipt(p)}
+                                className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-1 rounded text-[10px] font-bold"
+                                title="डिजिटल रसीद देखें / डाउनलोड करें"
+                              >
+                                🧾 स्लिप
+                              </button>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -532,6 +580,13 @@ export default function KhataLedger() {
           </div>
         </div>
       )}
+
+      <ReceiptPreviewModal
+        payment={selectedReceipt}
+        memberName={selectedMember?.name}
+        memberPhone={selectedMember?.phone}
+        onClose={() => setSelectedReceipt(null)}
+      />
     </div>
   )
 }

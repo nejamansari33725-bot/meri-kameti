@@ -13,6 +13,7 @@ export default function Reports() {
   const [report, setReport] = useState(null)
   const [loading, setLoading] = useState(false)
   const [pdfLoading, setPdfLoading] = useState(false)
+  const [csvLoading, setCsvLoading] = useState(false)
   const [backupLoading, setBackupLoading] = useState(false)
 
   const downloadFullBackup = async () => {
@@ -64,6 +65,29 @@ export default function Reports() {
     }
   }
 
+  const downloadCsv = async (type = 'monthly') => {
+    setCsvLoading(true)
+    try {
+      const qs = type === 'monthly'
+        ? `type=monthly&month=${month}&year=${year}`
+        : 'type=ledger'
+      const res = await api.get(`/reports/export-csv?${qs}`, { responseType: 'blob' })
+      const url = window.URL.createObjectURL(new Blob([res.data], { type: 'text/csv;charset=utf-8;' }))
+      const a = document.createElement('a')
+      a.href = url
+      a.download = type === 'monthly'
+        ? `apna-club-${MONTH_NAMES[month]}-${year}.csv`
+        : `apna-club-full-ledger-${new Date().toISOString().slice(0, 10)}.csv`
+      a.click()
+      window.URL.revokeObjectURL(url)
+      toast.success('Excel / CSV फाइल डाउनलोड हो गई! 📊')
+    } catch {
+      toast.error('CSV डाउनलोड विफल।')
+    } finally {
+      setCsvLoading(false)
+    }
+  }
+
   return (
     <div className="max-w-5xl mx-auto p-4 space-y-6">
       <div className="card">
@@ -87,10 +111,22 @@ export default function Reports() {
             {loading ? '⏳ लोड हो रहा है...' : '📊 रिपोर्ट देखें / View Report'}
           </button>
           {report && (
-            <button onClick={downloadPdf} disabled={pdfLoading} className="btn-secondary">
-              {pdfLoading ? '⏳ डाउनलोडिंग...' : '📥 PDF डाउनलोड / Download'}
-            </button>
+            <>
+              <button onClick={downloadPdf} disabled={pdfLoading} className="btn-secondary">
+                {pdfLoading ? '⏳ डाउनलोडिंग...' : '📥 PDF डाउनलोड'}
+              </button>
+              <button onClick={() => downloadCsv('monthly')} disabled={csvLoading} className="btn-secondary border-indigo-200 text-indigo-800 hover:bg-indigo-50">
+                {csvLoading ? '⏳...' : '📊 मासिक Excel/CSV'}
+              </button>
+            </>
           )}
+          <button
+            onClick={() => downloadCsv('ledger')}
+            disabled={csvLoading}
+            className="btn-secondary border-indigo-300 text-indigo-900 hover:bg-indigo-50"
+          >
+            {csvLoading ? '⏳...' : '📑 पूरा खाता Excel/CSV'}
+          </button>
           <button
             onClick={downloadFullBackup}
             disabled={backupLoading}
@@ -104,7 +140,7 @@ export default function Reports() {
       {report && (
         <>
           {/* Summary Cards */}
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="card text-center bg-emerald-50/50 border-emerald-200">
               <div className="text-2xl sm:text-3xl font-extrabold text-emerald-700">₹ {report.totalCollected?.toLocaleString('en-IN')}</div>
               <div className="text-xs font-semibold text-emerald-900 mt-1">💰 कुल जमा / Total Collected</div>
@@ -113,8 +149,12 @@ export default function Reports() {
               <div className="text-2xl sm:text-3xl font-extrabold text-blue-700">{report.payments.length}</div>
               <div className="text-xs font-semibold text-blue-900 mt-1">📋 कुल पेमेंट्स / Total Payments</div>
             </div>
-            <div className="card text-center bg-amber-50/50 border-amber-200 col-span-2 md:col-span-1">
-              <div className="text-xl sm:text-2xl font-extrabold text-amber-700">{report.winner?.winner_name || '—'}</div>
+            <div className="card text-center bg-rose-50/50 border-rose-200">
+              <div className="text-2xl sm:text-3xl font-extrabold text-rose-700">₹ {(report.totalExpense || 0).toLocaleString('en-IN')}</div>
+              <div className="text-xs font-semibold text-rose-900 mt-1">💸 कमिटी खर्च / Expenses</div>
+            </div>
+            <div className="card text-center bg-amber-50/50 border-amber-200">
+              <div className="text-xl sm:text-2xl font-extrabold text-amber-700 truncate">{report.winner?.winner_name || '—'}</div>
               <div className="text-xs font-semibold text-amber-900 mt-1">🏆 कमिटी विनर / Winner</div>
             </div>
           </div>
@@ -154,6 +194,40 @@ export default function Reports() {
                 </tbody>
               </table>
             </div>
+          </div>
+
+          {/* Monthly Committee Expenses table */}
+          <div className="card">
+            <h2 className="font-bold text-rose-800 mb-3 flex items-center justify-between">
+              <span>💸 {MONTH_NAMES[month]} {year} — कमिटी खर्च विवरण / Committee Expenses</span>
+              <span className="text-sm font-black text-rose-700">कुल: ₹ {(report.totalExpense || 0).toLocaleString('en-IN')}</span>
+            </h2>
+            {!report.expenses || report.expenses.length === 0 ? (
+              <p className="text-xs text-slate-500 py-3">इस महीने कोई कमिटी खर्च दर्ज नहीं हुआ है।</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-left text-slate-500 bg-rose-50/60 text-xs">
+                      <th className="py-2.5 px-3">तारीख / Date</th>
+                      <th className="py-2.5 px-3">विवरण / Title</th>
+                      <th className="py-2.5 px-3">नोट / Note</th>
+                      <th className="py-2.5 px-3 text-right">राशि / Amount (₹)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {report.expenses.map(ex => (
+                      <tr key={ex.id} className="hover:bg-slate-50/80">
+                        <td className="py-2.5 px-3 font-mono text-xs text-slate-600">{ex.expense_date}</td>
+                        <td className="py-2.5 px-3 font-semibold text-slate-900">{ex.title}</td>
+                        <td className="py-2.5 px-3 text-xs text-slate-500">{ex.note || '—'}</td>
+                        <td className="py-2.5 px-3 text-right font-black text-rose-600">- ₹ {parseFloat(ex.amount || 0).toLocaleString('en-IN')}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </>
       )}
