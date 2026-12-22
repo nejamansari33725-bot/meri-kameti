@@ -5,7 +5,7 @@ import api, { getImageUrl } from '../api/axios'
 import NotificationBell from './NotificationBell'
 
 export default function Navbar() {
-  const { user, logout } = useAuth()
+  const { user, logout, hasPermission, hasAnyHelperPermission } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [pendingCount, setPendingCount] = useState(0)
@@ -18,6 +18,7 @@ export default function Navbar() {
   }
 
   const isAdmin = user?.role === 'admin'
+  const canApprovePayments = hasPermission('can_approve_payments')
 
   useEffect(() => {
     api.get('/settings').then(res => {
@@ -30,15 +31,17 @@ export default function Navbar() {
       }
     }).catch(() => {})
 
-    if (isAdmin) {
+    if (isAdmin || canApprovePayments) {
       api.get('/payments/pending').then(res => {
         setPendingCount(res.data?.data?.length || 0)
       }).catch(() => {})
     }
-  }, [isAdmin, user, location.pathname])
+  }, [isAdmin, canApprovePayments, user, location.pathname])
 
   const memberLinks = [
     { to: '/dashboard', label: '🏠 डैशबोर्ड / Dashboard' },
+    ...(hasAnyHelperPermission ? [{ to: '/helper', label: '🛡️ हेल्पर पैनल / Helper' }] : []),
+    ...(canApprovePayments ? [{ to: '/admin/approvals', label: '✅ अप्रूवल्स / Approvals', badge: pendingCount > 0 ? pendingCount : null }] : []),
     { to: '/pay', label: '💰 पेमेंट करें / Pay' },
     { to: '/history', label: '📋 मेरी पेमेंट्स / My Payments' },
     { to: '/ledger', label: '📖 खाता बही / Khata' },
@@ -78,6 +81,11 @@ export default function Navbar() {
                 {isAdmin && (
                   <span className="bg-amber-400 text-slate-950 text-[10px] px-1.5 py-0.5 rounded-full font-black tracking-wide shadow-sm">
                     ADMIN
+                  </span>
+                )}
+                {!isAdmin && hasAnyHelperPermission && (
+                  <span className="bg-indigo-400 text-slate-950 text-[10px] px-1.5 py-0.5 rounded-full font-black tracking-wide shadow-sm">
+                    HELPER
                   </span>
                 )}
               </div>

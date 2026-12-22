@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../database');
-const { authMiddleware, adminOnly } = require('../middleware/auth');
+const { authMiddleware, adminOnly, requirePermission } = require('../middleware/auth');
 const { createImageUpload, persistUploadedFile } = require('../utils/uploadHelper');
-const { notifyAllMembers } = require('../utils/notifyHelper');
+const { notifyAllMembers, notifyAdmins } = require('../utils/notifyHelper');
 
 const upload = createImageUpload('रसीद (Receipt) के लिए सिर्फ इमेज फाइल (jpg, png, gif, webp) अपलोड करें।');
 
@@ -32,8 +32,8 @@ router.get('/', authMiddleware, (req, res) => {
   }
 });
 
-// Add new committee expense (Admin Only)
-router.post('/', authMiddleware, adminOnly, upload.single('receipt'), async (req, res) => {
+// Add new committee expense (Main Admin or Expense-Helper)
+router.post('/', authMiddleware, requirePermission('can_add_expenses'), upload.single('receipt'), async (req, res) => {
   try {
     const { title, amount, expense_date, note } = req.body;
     const cleanTitle = (title || '').trim();
@@ -69,8 +69,18 @@ router.post('/', authMiddleware, adminOnly, upload.single('receipt'), async (req
     // Notify all active members about the committee expense
     const formattedAmt = numericAmount.toLocaleString('en-IN');
     const notifTitle = `💸 कमिटी खर्च जुड़ा: ₹${formattedAmt}`;
-    const notifMsg = `एडमिन ने कमिटी खाते से ₹${formattedAmt} का खर्च जोड़ा है — "${cleanTitle}" (${cleanDate})${cleanNote ? ` • नोट: ${cleanNote}` : ''}। यह राशि कमिटी के नेट बैलेंस से कटेगी।`;
+    const byLabel = req.user.role === 'admin' ? 'एडमिन' : `${req.user.name} (Helper)`;
+    const notifMsg = `${byLabel} ने कमिटी खाते से ₹${formattedAmt} का खर्च जोड़ा है — "${cleanTitle}" (${cleanDate})${cleanNote ? ` • नोट: ${cleanNote}` : ''}। यह राशि कमिटी के नेट बैलेंस से कटेगी।`;
     const notifiedCount = notifyAllMembers(db, notifTitle, notifMsg, 'expense');
+
+    if (req.user.role !== 'admin') {
+      notifyAdmins(
+        db,
+        `🛡️ हेल्पर अपडेट: कमिटी खर्च जुड़ा`,
+        `${req.user.name} (Helper) ने ₹${formattedAmt} का खर्च "${cleanTitle}" (${cleanDate}) जोड़ा है।`,
+        'expense'
+      );
+    }
 
     res.status(201).json({
       message: `₹${formattedAmt} का कमिटी खर्च सफलतापूर्वक जुड़ गया और ${notifiedCount} सदस्यों को सूचना भेज दी गई! ✅`,

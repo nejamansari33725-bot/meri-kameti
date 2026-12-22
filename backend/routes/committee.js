@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../database');
-const { authMiddleware, adminOnly } = require('../middleware/auth');
+const { authMiddleware, adminOnly, requirePermission } = require('../middleware/auth');
 const { notifyWhatsApp } = require('../utils/whatsapp');
 const { getMembersWithLedger, calculateOverallTotals } = require('../utils/ledger');
 const { notifyAdmins, insertNotificationRaw, trimNotifications } = require('../utils/notifyHelper');
@@ -177,8 +177,8 @@ router.post('/rounds', authMiddleware, adminOnly, (req, res) => {
   res.json({ message: `${winner?.name} ko winner set kar diya gaya! (Rs. ${actualPayout})` });
 });
 
-// Get members with their payment status for a specific month (distinct, no duplicate rows)
-router.get('/members-status', authMiddleware, adminOnly, (req, res) => {
+// Get members with their payment status for a specific month (Admin or Reminder-Helper)
+router.get('/members-status', authMiddleware, requirePermission('can_send_reminders'), (req, res) => {
   const { month, year } = req.query;
   if (!month || !year) return res.status(400).json({ error: 'Month aur year daalen.' });
 
@@ -201,8 +201,8 @@ router.get('/members-status', authMiddleware, adminOnly, (req, res) => {
   res.json({ data: members });
 });
 
-// Send in-app payment reminder notification to all unpaid active members for a month (Admin Only)
-router.post('/remind-unpaid', authMiddleware, adminOnly, (req, res) => {
+// Send in-app payment reminder notification to all unpaid active members for a month (Admin or Reminder-Helper)
+router.post('/remind-unpaid', authMiddleware, requirePermission('can_send_reminders'), (req, res) => {
   try {
     const now = new Date();
     const m = parseInt(req.body?.month, 10) || (now.getMonth() + 1);
@@ -233,6 +233,14 @@ router.post('/remind-unpaid', authMiddleware, adminOnly, (req, res) => {
 
     if (unpaidMembers.length > 0) {
       trimNotifications(db);
+      if (req.user.role !== 'admin') {
+        notifyAdmins(
+          db,
+          `🛡️ हेल्पर अपडेट: किश्त रिमाइंडर भेजे गए`,
+          `${req.user.name} (Helper) ने ${mName} ${y} के ${unpaidMembers.length} बाकी सदस्यों को रिमाइंडर भेजा है।`,
+          'info'
+        );
+      }
     }
 
     res.json({

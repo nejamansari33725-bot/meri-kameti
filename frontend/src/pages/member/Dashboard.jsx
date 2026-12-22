@@ -10,7 +10,7 @@ const MONTH_NAMES = ['', 'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December']
 
 export default function MemberDashboard() {
-  const { user } = useAuth()
+  const { user, hasAnyHelperPermission } = useAuth()
   const now = new Date()
   const [summary, setSummary] = useState(null)
   const [recentPayments, setRecentPayments] = useState([])
@@ -207,6 +207,14 @@ export default function MemberDashboard() {
             >
               <span>💸</span> कमिटी खर्च / Expenses
             </Link>
+            {hasAnyHelperPermission && (
+              <Link
+                to="/helper"
+                className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all shadow-lg shadow-indigo-600/30 flex items-center gap-2"
+              >
+                <span>🛡️</span> हेल्पर पैनल / Co-Manager
+              </Link>
+            )}
             <Link
               to="/profile"
               className="bg-slate-700/80 hover:bg-slate-700 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all flex items-center gap-2 border border-slate-600"

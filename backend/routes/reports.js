@@ -385,8 +385,8 @@ router.post('/restore-data', allowAdminOrSecret, (req, res) => {
     if (!data) return res.status(400).json({ error: 'बैकअप डेटा नहीं मिला।' });
 
     const insertUser = db.prepare(`
-      INSERT OR REPLACE INTO users (id, name, phone, email, password, role, status, created_at, profile_photo, security_hint, custom_credit, custom_debit, custom_late_fine, custom_late_fine_due)
-      VALUES (@id, @name, @phone, @email, @password, @role, @status, @created_at, @profile_photo, @security_hint, @custom_credit, @custom_debit, @custom_late_fine, @custom_late_fine_due)
+      INSERT OR REPLACE INTO users (id, name, phone, email, password, role, status, created_at, profile_photo, security_hint, custom_credit, custom_debit, custom_late_fine, custom_late_fine_due, permissions)
+      VALUES (@id, @name, @phone, @email, @password, @role, @status, @created_at, @profile_photo, @security_hint, @custom_credit, @custom_debit, @custom_late_fine, @custom_late_fine_due, @permissions)
     `);
 
     const insertPayment = db.prepare(`
@@ -452,7 +452,8 @@ router.post('/restore-data', allowAdminOrSecret, (req, res) => {
             custom_credit: u.custom_credit ?? null,
             custom_debit: u.custom_debit ?? null,
             custom_late_fine: u.custom_late_fine ?? null,
-            custom_late_fine_due: u.custom_late_fine_due ?? null
+            custom_late_fine_due: u.custom_late_fine_due ?? null,
+            permissions: u.permissions || null
           });
         }
       }

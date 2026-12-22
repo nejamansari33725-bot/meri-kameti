@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../database');
-const { authMiddleware, adminOnly } = require('../middleware/auth');
+const { authMiddleware, adminOnly, requirePermission, parsePermissions, PERMISSION_KEYS } = require('../middleware/auth');
 const { notifyWhatsApp } = require('../utils/whatsapp');
 const {
   getMembersWithLedger,
@@ -9,7 +9,7 @@ const {
   applyApprovedPaymentToCustomLedger,
   settleMemberLateFines
 } = require('../utils/ledger');
-const { createNotification, notifyAllMembers } = require('../utils/notifyHelper');
+const { createNotification, notifyAllMembers, notifyAdmins } = require('../utils/notifyHelper');
 const bcrypt = require('bcryptjs');
 
 const MONTH_NAMES = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -21,8 +21,8 @@ router.get('/', authMiddleware, (req, res) => {
   res.json({ data: members });
 });
 
-// Get pending member registrations waiting for Admin approval
-router.get('/pending-registrations', authMiddleware, adminOnly, (req, res) => {
+// Get pending member registrations waiting for Admin/Helper approval
+router.get('/pending-registrations', authMiddleware, requirePermission('can_approve_members'), (req, res) => {
   const pending = db.prepare(`
     SELECT id, name, phone, email, profile_photo, status, created_at
     FROM users
@@ -32,36 +32,111 @@ router.get('/pending-registrations', authMiddleware, adminOnly, (req, res) => {
   res.json({ data: pending });
 });
 
-// Approve member registration (Admin only)
-router.put('/:id/approve-registration', authMiddleware, adminOnly, (req, res) => {
+// Approve member registration (Admin or authorized Helper)
+router.put('/:id/approve-registration', authMiddleware, requirePermission('can_approve_members'), (req, res) => {
   const user = db.prepare("SELECT id, name, phone, status FROM users WHERE id = ?").get(req.params.id);
   if (!user) return res.status(404).json({ error: 'User nahi mila.' });
 
   db.prepare("UPDATE users SET status = 'active' WHERE id = ?").run(req.params.id);
 
   // Notify member via WhatsApp & in-app bell
-  notifyWhatsApp(user.phone, `🎉 Mubarak ho ${user.name}!\nAapka Apna Club account Admin dwara approve kar diya gaya hai. Ab aap login kar sakte hain!\n- Apna Club`);
+  notifyWhatsApp(user.phone, `🎉 Mubarak ho ${user.name}!\nAapka Apna Club account approve kar diya gaya hai. Ab aap login kar sakte hain!\n- Apna Club`);
   createNotification(
     db,
     user.id,
     '🎉 अकाउंट अप्रूव हो गया!',
-    `स्वागत है ${user.name}! एडमिन द्वारा आपका Apna Club अकाउंट स्वीकृत कर दिया गया है।`,
+    `स्वागत है ${user.name}! आपका Apna Club अकाउंट स्वीकृत कर दिया गया है।`,
     'account_approved'
   );
+
+  if (req.user.role !== 'admin') {
+    notifyAdmins(
+      db,
+      `🛡️ हेल्पर अपडेट: नया सदस्य अप्रूव`,
+      `${req.user.name} (Helper) ने ${user.name} (${user.phone}) का अकाउंट अप्रूव किया है।`,
+      'info'
+    );
+  }
 
   res.json({ message: `${user.name} ka account approve ho gaya! Ab yeh login kar sakte hain. ✅` });
 });
 
-// Reject member registration (Admin only)
-router.put('/:id/reject-registration', authMiddleware, adminOnly, (req, res) => {
+// Reject member registration (Admin or authorized Helper)
+router.put('/:id/reject-registration', authMiddleware, requirePermission('can_approve_members'), (req, res) => {
   const user = db.prepare("SELECT id, name, phone, status FROM users WHERE id = ?").get(req.params.id);
   if (!user) return res.status(404).json({ error: 'User nahi mila.' });
 
   db.prepare("UPDATE users SET status = 'rejected' WHERE id = ?").run(req.params.id);
 
-  notifyWhatsApp(user.phone, `Aapka Apna Club registration request Admin dwara reject kar diya gaya hai.`);
+  notifyWhatsApp(user.phone, `Aapka Apna Club registration request reject kar diya gaya hai.`);
+
+  if (req.user.role !== 'admin') {
+    notifyAdmins(
+      db,
+      `🛡️ हेल्पर अपडेट: रजिस्ट्रेशन रिजेक्ट`,
+      `${req.user.name} (Helper) ने ${user.name} (${user.phone}) का रजिस्ट्रेशन रिजेक्ट किया है।`,
+      'info'
+    );
+  }
 
   res.json({ message: `${user.name} ka registration request reject kar diya gaya.` });
+});
+
+// Main Admin Only: Grant or Revoke Co-Manager / Helper permissions for an active member
+router.put('/:id/permissions', authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const memberId = parseInt(req.params.id, 10);
+    const member = db.prepare("SELECT id, name, phone, role, status FROM users WHERE id = ?").get(memberId);
+    if (!member) return res.status(404).json({ error: 'Member nahi mila.' });
+    if (member.role === 'admin') {
+      return res.status(400).json({ error: 'Main Admin ke paas pehle se sabhi powers hain.' });
+    }
+
+    const incoming = req.body?.permissions || {};
+    const sanitized = {};
+    let enabledCount = 0;
+    for (const k of PERMISSION_KEYS) {
+      const flag = Boolean(incoming[k]);
+      sanitized[k] = flag;
+      if (flag) enabledCount++;
+    }
+
+    const permValue = enabledCount > 0 ? JSON.stringify(sanitized) : null;
+    db.prepare('UPDATE users SET permissions = ? WHERE id = ?').run(permValue, memberId);
+
+    const LABELS = {
+      can_approve_payments: 'पेमेंट अप्रूव/रिजेक्ट',
+      can_add_cash: 'नकद किश्त जोड़ना',
+      can_send_reminders: 'रिमाइंडर भेजना',
+      can_add_expenses: 'कमिटी खर्च जोड़ना',
+      can_approve_members: 'नए सदस्य अप्रूव'
+    };
+    const grantedNames = PERMISSION_KEYS.filter(k => sanitized[k]).map(k => LABELS[k]);
+
+    createNotification(
+      db,
+      memberId,
+      enabledCount > 0 ? '🛡️ आपको कमिटी हेल्पर पावर मिली!' : 'ℹ️ हेल्पर पावर हटाई गई',
+      enabledCount > 0
+        ? `Main Admin ने आपको Co-Manager / Helper की जिम्मेदारी दी है: ${grantedNames.join(', ')}। अब आपको ऐप में "🛡️ हेल्पर पैनल" दिखेगा।`
+        : 'Main Admin ने आपकी Helper / Co-Manager permissions हटा दी हैं।',
+      'ledger_update'
+    );
+
+    try {
+      await db.syncToGitHub();
+    } catch (e) {}
+
+    res.json({
+      message: enabledCount > 0
+        ? `${member.name} को ${enabledCount} Helper पावर्स दे दी गईं! 🛡️✅`
+        : `${member.name} की सभी Helper पावर्स हटा दी गईं।`,
+      data: { permissions: parsePermissions(permValue) }
+    });
+  } catch (err) {
+    console.error('Update permissions error:', err);
+    res.status(500).json({ error: 'Permissions save karne me problem aayi.' });
+  }
 });
 
 // Dedicated Khata / Ledger summary of all members (Overall Total Credit, Debit, Late Fine)
@@ -249,8 +324,8 @@ router.get('/:id/statement', authMiddleware, async (req, res) => {
   });
 });
 
-// Admin Add Month-wise Specific Entry to Member Khata (Installment / Late Fine / Repayment / Debit)
-router.post('/:id/add-khata-entry', authMiddleware, adminOnly, async (req, res) => {
+// Admin or Cash-Helper: Add Month-wise Specific Entry to Member Khata (Installment / Late Fine / Repayment / Debit)
+router.post('/:id/add-khata-entry', authMiddleware, requirePermission('can_add_cash'), async (req, res) => {
   try {
     const memberId = parseInt(req.params.id, 10);
     const { entry_type, amount, month, year, note } = req.body;
@@ -260,6 +335,9 @@ router.post('/:id/add-khata-entry', authMiddleware, adminOnly, async (req, res) 
     const allowedTypes = ['installment', 'late_fine', 'repayment', 'debit'];
     if (!allowedTypes.includes(entry_type)) {
       return res.status(400).json({ error: 'कृपया सही प्रकार चुनें (किश्त, लेट फाइन, वापसी या उठाया)।' });
+    }
+    if (entry_type === 'debit' && req.user.role !== 'admin') {
+      return res.status(403).json({ error: 'कमिटी उठाया (Debit) सिर्फ Main Admin दर्ज कर सकते हैं।' });
     }
 
     const numericAmount = parseFloat(amount);
@@ -296,6 +374,7 @@ router.post('/:id/add-khata-entry', authMiddleware, adminOnly, async (req, res) 
       const repAmt = entry_type === 'repayment' ? numericAmount : 0;
 
       const defaultAdminNote = `${TYPE_LABELS[entry_type]} (${mName} ${y})`;
+      const actorTag = req.user.role === 'admin' ? 'Admin' : `Helper: ${req.user.name}`;
       const result = db.prepare(`
         INSERT INTO payments (
           user_id, amount, late_fine, repayment_amount, reference_no, note,
@@ -307,11 +386,11 @@ router.post('/:id/add-khata-entry', authMiddleware, adminOnly, async (req, res) 
         instAmt,
         fineAmt,
         repAmt,
-        `Admin: ${entry_type}`,
+        `${actorTag}: ${entry_type}`,
         cleanNote || defaultAdminNote,
         m,
         y,
-        cleanNote || defaultAdminNote
+        cleanNote ? `${cleanNote} (${actorTag})` : `${defaultAdminNote} (${actorTag})`
       );
 
       if (fineAmt > 0) {
@@ -333,9 +412,18 @@ router.post('/:id/add-khata-entry', authMiddleware, adminOnly, async (req, res) 
       notifyAllMembers(
         db,
         `✅ किश्त जमा - ${member.name}`,
-        `${member.name} की ${mName} ${y} की किश्त (₹${numericAmount.toLocaleString('en-IN')}) एडमिन द्वारा खाते में दर्ज हो गई है।`,
+        `${member.name} की ${mName} ${y} की किश्त (₹${numericAmount.toLocaleString('en-IN')}) खाते में दर्ज हो गई है।`,
         'payment_approved_broadcast',
         memberId
+      );
+    }
+
+    if (req.user.role !== 'admin') {
+      notifyAdmins(
+        db,
+        `🛡️ हेल्पर अपडेट: नकद/खाता एंट्री`,
+        `${req.user.name} (Helper) ने ${member.name} के खाते में ${mName} ${y} के लिए ₹${numericAmount.toLocaleString('en-IN')} (${typeLabel}) जोड़ा है।`,
+        'info'
       );
     }
 

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import api, { getImageUrl } from '../../api/axios'
+import { useAuth } from '../../context/AuthContext'
 
 const MONTH_NAMES = ['', 'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December']
 
 export default function Approvals() {
+  const { user } = useAuth()
   const [payments, setPayments] = useState([])
   const [loading, setLoading] = useState(true)
   const [selectedImg, setSelectedImg] = useState(null)
@@ -173,45 +175,53 @@ export default function Approvals() {
                         <span className="text-xs text-gray-400">स्क्रीनशॉट नहीं है</span>
                       )}
 
-                      {/* 1-Click Instant Approve Button */}
-                      <button
-                        onClick={() => handleQuickApprove(p)}
-                        disabled={actionLoading}
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-black shadow-md shadow-emerald-600/30 flex items-center gap-1 transition-all transform hover:scale-105"
-                      >
-                        ✓ तुरंत Approve
-                      </button>
+                      {user?.role !== 'admin' && Number(p.user_id) === Number(user?.id) ? (
+                        <span className="bg-slate-100 text-slate-700 border border-slate-200 px-3 py-2 rounded-xl text-xs font-bold">
+                          🔒 आपकी खुद की पेमेंट (Main Admin अप्रूव करेंगे)
+                        </span>
+                      ) : (
+                        <>
+                          {/* 1-Click Instant Approve Button */}
+                          <button
+                            onClick={() => handleQuickApprove(p)}
+                            disabled={actionLoading}
+                            className="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-black shadow-md shadow-emerald-600/30 flex items-center gap-1 transition-all transform hover:scale-105"
+                          >
+                            ✓ तुरंत Approve
+                          </button>
 
-                      {/* Detailed Approve Button (with Fine/Note) */}
-                      <button onClick={() => { 
-                        setNoteModal({ 
-                          id: p.id, 
-                          action: 'approve', 
-                          amount: p.amount, 
-                          repayment_amount: repAmt,
-                          late_fine: fineAmt,
-                          member_name: p.member_name 
-                        }); 
-                        setLateFine(fineAmt.toString());
-                        setNote('') 
-                      }}
-                        className="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-2 rounded-xl text-xs font-bold transition-colors">
-                        ⚡ लेट फाइन जोड़कर
-                      </button>
+                          {/* Detailed Approve Button (with Fine/Note) */}
+                          <button onClick={() => { 
+                            setNoteModal({ 
+                              id: p.id, 
+                              action: 'approve', 
+                              amount: p.amount, 
+                              repayment_amount: repAmt,
+                              late_fine: fineAmt,
+                              member_name: p.member_name 
+                            }); 
+                            setLateFine(fineAmt.toString());
+                            setNote('') 
+                          }}
+                            className="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-2 rounded-xl text-xs font-bold transition-colors">
+                            ⚡ लेट फाइन जोड़कर
+                          </button>
 
-                      <button onClick={() => { 
-                        setNoteModal({ 
-                          id: p.id, 
-                          action: 'reject', 
-                          amount: p.amount, 
-                          repayment_amount: repAmt,
-                          member_name: p.member_name 
-                        }); 
-                        setNote('') 
-                      }}
-                        className="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-2 rounded-xl text-xs font-bold transition-colors">
-                        ✕ Reject
-                      </button>
+                          <button onClick={() => { 
+                            setNoteModal({ 
+                              id: p.id, 
+                              action: 'reject', 
+                              amount: p.amount, 
+                              repayment_amount: repAmt,
+                              member_name: p.member_name 
+                            }); 
+                            setNote('') 
+                          }}
+                            className="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-2 rounded-xl text-xs font-bold transition-colors">
+                            ✕ Reject
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>

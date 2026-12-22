@@ -7,6 +7,27 @@ import { getYearOptions } from '../../utils/dateOptions'
 const MONTH_NAMES = ['', 'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December']
 
+const HELPER_PERMISSIONS = [
+  { key: 'can_approve_payments', label: '✅ पेमेंट अप्रूव / रिजेक्ट करना', desc: 'सदस्यों की भेजी पेमेंट रसीद चेक करके अप्रूव/रिजेक्ट कर सकें (अपनी खुद की पेमेंट छोड़कर)' },
+  { key: 'can_add_cash', label: '💵 नकद (Cash) किश्त जोड़ना', desc: 'महीना अनुसार किश्त, लेट फाइन जमा या वापसी जोड़ सकें (कमिटी उठाया नहीं बदल सकते)' },
+  { key: 'can_send_reminders', label: '⏰ बाकी सदस्यों को रिमाइंडर भेजना', desc: 'इस माह की किश्त बाकी सूची देखकर WhatsApp व ऐप रिमाइंडर भेज सकें' },
+  { key: 'can_add_expenses', label: '💸 कमिटी खर्च जोड़ना', desc: 'चाय-नाश्ता, रजिस्टर आदि नया खर्च जोड़ सकें (एडिट/डिलीट सिर्फ Main Admin कर पाएंगे)' },
+  { key: 'can_approve_members', label: '👤 नए सदस्य अप्रूव करना', desc: 'नए जुड़े सदस्यों का रजिस्ट्रेशन अप्रूव या रिजेक्ट कर सकें' }
+]
+
+function parseMemberPerms(raw) {
+  const base = {}
+  for (const p of HELPER_PERMISSIONS) base[p.key] = false
+  if (!raw) return base
+  try {
+    const obj = typeof raw === 'string' ? JSON.parse(raw) : raw
+    if (obj && typeof obj === 'object') {
+      for (const p of HELPER_PERMISSIONS) base[p.key] = Boolean(obj[p.key])
+    }
+  } catch {}
+  return base
+}
+
 export default function Members() {
   const now = new Date()
   const [members, setMembers] = useState([])
@@ -47,6 +68,32 @@ export default function Members() {
   const [editMemberName, setEditMemberName] = useState('')
   const [editMemberPhone, setEditMemberPhone] = useState('')
   const [savingMemberDetails, setSavingMemberDetails] = useState(false)
+
+  // Co-Manager / Helper Permissions Modal State (Main Admin Only)
+  const [permModal, setPermModal] = useState(null)
+  const [permValues, setPermValues] = useState(() => parseMemberPerms(null))
+  const [savingPerms, setSavingPerms] = useState(false)
+
+  const openPermModal = (m) => {
+    setPermModal(m)
+    setPermValues(parseMemberPerms(m.permissions))
+  }
+
+  const handleSavePermissions = async (e) => {
+    e.preventDefault()
+    if (!permModal) return
+    setSavingPerms(true)
+    try {
+      const res = await api.put(`/members/${permModal.id}/permissions`, { permissions: permValues })
+      toast.success(res.data?.message || 'Helper powers update ho gayi! 🛡️')
+      setPermModal(null)
+      fetchMembers()
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Permissions save karne me dikkat aayi.')
+    } finally {
+      setSavingPerms(false)
+    }
+  }
 
   const openEditMemberModal = (m) => {
     setEditMemberModal(m)
@@ -370,6 +417,11 @@ export default function Members() {
                               ADMIN
                             </span>
                           )}
+                          {m.role !== 'admin' && Object.values(parseMemberPerms(m.permissions)).some(Boolean) && (
+                            <span className="text-[10px] bg-indigo-100 text-indigo-800 border border-indigo-300 font-extrabold px-2 py-0.5 rounded-full">
+                              🛡️ Helper ({Object.values(parseMemberPerms(m.permissions)).filter(Boolean).length})
+                            </span>
+                          )}
                           {m.pending_payment_count > 0 && (
                             <Link
                               to="/admin/approvals"
@@ -471,6 +523,18 @@ export default function Members() {
 
                         {m.role !== 'admin' && (
                           <>
+                            <button
+                              onClick={() => openPermModal(m)}
+                              className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors flex items-center gap-1 shadow-sm ${
+                                Object.values(parseMemberPerms(m.permissions)).some(Boolean)
+                                  ? 'bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700'
+                                  : 'bg-indigo-50 text-indigo-800 border-indigo-200 hover:bg-indigo-100'
+                              }`}
+                              title="इस सदस्य को Helper / Co-Manager पावर दें या हटाएं"
+                            >
+                              <span>🛡️</span> पावर दें
+                            </button>
+
                             <button
                               onClick={() => openEditMemberModal(m)}
                               className="px-2 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition-colors flex items-center gap-1 shadow-sm"
@@ -1149,6 +1213,88 @@ export default function Members() {
                   className="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl shadow-md transition-all disabled:opacity-50"
                 >
                   {savingMemberDetails ? '⏳ सेव हो रहा है...' : '💾 विवरण सेव करें'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Co-Manager / Helper Permissions Modal (Main Admin Only) */}
+      {permModal && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
+          <div className="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl border-2 border-indigo-200 space-y-4 max-h-[92vh] overflow-y-auto">
+            <div className="flex justify-between items-start">
+              <div>
+                <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-100 text-indigo-800 border border-indigo-200">
+                  🛡️ हेल्पर / Co-Manager पावर दें
+                </span>
+                <h2 className="text-xl font-black text-gray-900 mt-2">{permModal.name}</h2>
+                <p className="text-xs text-gray-500 font-mono">📱 {permModal.phone}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPermModal(null)}
+                className="text-gray-400 hover:text-gray-600 text-xl font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="p-3 bg-indigo-50/70 border border-indigo-200 rounded-xl text-xs text-indigo-950 space-y-1">
+              <div><strong>🔒 सुरक्षा नियम:</strong> आप जो विकल्प चालू करेंगे, यह सदस्य सिर्फ वही काम कर पाएगा।</div>
+              <div className="text-[11px] text-indigo-800">
+                मेम्बर डिलीट करना, विनर चुनना, पूरा हिसाब बदलना, UPI QR/सेटिंग्स और बैकअप सिर्फ Main Admin के पास ही रहेंगे।
+              </div>
+            </div>
+
+            <form onSubmit={handleSavePermissions} className="space-y-3">
+              {HELPER_PERMISSIONS.map((p) => {
+                const enabled = Boolean(permValues[p.key])
+                return (
+                  <label
+                    key={p.key}
+                    className={`flex items-start gap-3 p-3 rounded-2xl border cursor-pointer transition-all ${
+                      enabled
+                        ? 'bg-indigo-50 border-indigo-400 ring-1 ring-indigo-400/40'
+                        : 'bg-slate-50 border-slate-200 hover:bg-white'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={enabled}
+                      onChange={(e) => setPermValues(prev => ({ ...prev, [p.key]: e.target.checked }))}
+                      className="mt-1 w-4 h-4 accent-indigo-600"
+                    />
+                    <div className="space-y-0.5">
+                      <div className="text-xs sm:text-sm font-extrabold text-slate-900">{p.label}</div>
+                      <div className="text-[11px] text-slate-600">{p.desc}</div>
+                    </div>
+                  </label>
+                )
+              })}
+
+              <div className="flex flex-wrap gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setPermValues(parseMemberPerms(null))}
+                  className="px-3 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs"
+                >
+                  सभी पावर हटाएं
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPermModal(null)}
+                  className="flex-1 py-2.5 rounded-xl border border-gray-300 font-bold text-sm text-gray-700 hover:bg-gray-50"
+                >
+                  रद्द करें
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingPerms}
+                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 font-bold text-sm text-white shadow-lg shadow-indigo-600/30 disabled:opacity-50"
+                >
+                  {savingPerms ? 'सेव हो रहा है...' : '🛡️ पावर सेव करें'}
                 </button>
               </div>
             </form>

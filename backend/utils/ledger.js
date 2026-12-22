@@ -15,6 +15,7 @@ function getMembersWithLedger(db) {
       u.custom_debit,
       u.custom_late_fine,
       u.custom_late_fine_due,
+      u.permissions,
       COALESCE(u.custom_late_fine_due, lf.total_late_fine_due, 0) as late_fine_due,
       COALESCE(u.custom_credit, p.total_credit, 0) as total_credit,
       COALESCE(u.custom_late_fine, p.total_late_fine, 0) as total_late_fine,

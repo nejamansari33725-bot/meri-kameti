@@ -3,7 +3,7 @@ const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const db = require('../database');
-const { authMiddleware } = require('../middleware/auth');
+const { authMiddleware, parsePermissions } = require('../middleware/auth');
 const { notifyWhatsApp } = require('../utils/whatsapp');
 const { createImageUpload, persistUploadedFile } = require('../utils/uploadHelper');
 const { notifyAdmins } = require('../utils/notifyHelper');
@@ -131,21 +131,27 @@ router.post('/login', async (req, res) => {
     token, 
     role: user.role, 
     name: user.name,
-    profile_photo: user.profile_photo || ''
+    profile_photo: user.profile_photo || '',
+    permissions: parsePermissions(user.permissions)
   });
 });
 
 // Get current user
 router.get('/me', authMiddleware, async (req, res) => {
-  let user = db.prepare('SELECT id, name, phone, email, profile_photo, role, status, security_hint, created_at FROM users WHERE id = ?').get(req.user.id);
+  let user = db.prepare('SELECT id, name, phone, email, profile_photo, role, status, security_hint, permissions, created_at FROM users WHERE id = ?').get(req.user.id);
   if (!user) {
     try {
       await db.refreshFromGitHub(true);
-      user = db.prepare('SELECT id, name, phone, email, profile_photo, role, status, security_hint, created_at FROM users WHERE id = ?').get(req.user.id);
+      user = db.prepare('SELECT id, name, phone, email, profile_photo, role, status, security_hint, permissions, created_at FROM users WHERE id = ?').get(req.user.id);
     } catch (e) {}
   }
   if (!user) return res.status(404).json({ error: 'User nahi mila.' });
-  res.json({ data: user });
+  res.json({
+    data: {
+      ...user,
+      permissions: parsePermissions(user.permissions)
+    }
+  });
 });
 
 // Update Profile & Login Details (Phone, Password, Name, Email, Photo, Security Hint)

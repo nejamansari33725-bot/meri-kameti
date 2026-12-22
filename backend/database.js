@@ -338,6 +338,7 @@ function createSchema() {
       custom_debit REAL DEFAULT NULL,
       custom_late_fine REAL DEFAULT NULL,
       custom_late_fine_due REAL DEFAULT NULL,
+      permissions TEXT DEFAULT NULL,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
 
@@ -436,6 +437,10 @@ function createSchema() {
       FOREIGN KEY (created_by) REFERENCES users(id)
     );
   `);
+
+  try {
+    db.exec('ALTER TABLE users ADD COLUMN permissions TEXT DEFAULT NULL;');
+  } catch (e) {}
 }
 
 function populateTables(data) {
@@ -455,8 +460,8 @@ function populateTables(data) {
     if (Array.isArray(data.users)) {
       for (const u of data.users) {
         wrapper.prepare(`
-          INSERT OR REPLACE INTO users (id, name, phone, email, password, role, status, created_at, profile_photo, security_hint, custom_credit, custom_debit, custom_late_fine, custom_late_fine_due)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          INSERT OR REPLACE INTO users (id, name, phone, email, password, role, status, created_at, profile_photo, security_hint, custom_credit, custom_debit, custom_late_fine, custom_late_fine_due, permissions)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `)._runRaw([
           u.id,
           u.name,
@@ -471,7 +476,8 @@ function populateTables(data) {
           u.custom_credit ?? null,
           u.custom_debit ?? null,
           u.custom_late_fine ?? null,
-          u.custom_late_fine_due ?? null
+          u.custom_late_fine_due ?? null,
+          u.permissions || null
         ]);
       }
     }

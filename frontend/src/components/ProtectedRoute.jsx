@@ -1,8 +1,13 @@
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
-export default function ProtectedRoute({ children, adminOnly = false }) {
-  const { user, loading } = useAuth()
+export default function ProtectedRoute({
+  children,
+  adminOnly = false,
+  requiredPermission = null,
+  anyHelperPermission = false
+}) {
+  const { user, loading, hasPermission, hasAnyHelperPermission } = useAuth()
 
   if (loading) return (
     <div className="min-h-screen flex items-center justify-center">
@@ -12,6 +17,8 @@ export default function ProtectedRoute({ children, adminOnly = false }) {
 
   if (!user) return <Navigate to="/login" />
   if (adminOnly && user.role !== 'admin') return <Navigate to="/dashboard" />
+  if (requiredPermission && !hasPermission(requiredPermission)) return <Navigate to="/dashboard" />
+  if (anyHelperPermission && user.role !== 'admin' && !hasAnyHelperPermission) return <Navigate to="/dashboard" />
 
   return children
 }

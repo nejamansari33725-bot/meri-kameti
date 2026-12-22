@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../database');
-const { authMiddleware, adminOnly } = require('../middleware/auth');
+const { authMiddleware, adminOnly, requirePermission } = require('../middleware/auth');
 const { notifyWhatsApp } = require('../utils/whatsapp');
 const { createImageUpload, persistUploadedFile } = require('../utils/uploadHelper');
 const { notifyAdmins, createNotification, notifyAllMembers } = require('../utils/notifyHelper');
@@ -145,8 +145,8 @@ router.get('/my', authMiddleware, (req, res) => {
   res.json({ data: payments });
 });
 
-// Get pending payments (admin)
-router.get('/pending', authMiddleware, adminOnly, (req, res) => {
+// Get pending payments (Main Admin or Payment-Helper)
+router.get('/pending', authMiddleware, requirePermission('can_approve_payments'), (req, res) => {
   const payments = db.prepare(`
     SELECT p.*, u.name as member_name, u.phone as member_phone, u.profile_photo as member_photo
     FROM payments p
@@ -175,23 +175,29 @@ router.get('/all', authMiddleware, adminOnly, (req, res) => {
   res.json({ data: payments });
 });
 
-// Approve payment (with optional late fine & admin note)
-router.put('/:id/approve', authMiddleware, adminOnly, (req, res) => {
+// Approve payment (Main Admin or Payment-Helper — Helpers cannot self-approve their own payment)
+router.put('/:id/approve', authMiddleware, requirePermission('can_approve_payments'), (req, res) => {
   const { admin_note, late_fine } = req.body;
   const payment = db.prepare('SELECT * FROM payments WHERE id = ?').get(req.params.id);
   if (!payment) return res.status(404).json({ error: 'Payment nahi mila.' });
   if (payment.status !== 'pending') return res.status(400).json({ error: 'Yeh payment already review ho chuka hai.' });
+  if (req.user.role !== 'admin' && Number(payment.user_id) === Number(req.user.id)) {
+    return res.status(403).json({ error: 'सुरक्षा नियम: आप अपनी खुद की पेमेंट अप्रूव नहीं कर सकते। यह सिर्फ Main Admin करेंगे।' });
+  }
 
   // Use explicitly passed late_fine, or fallback to the late_fine submitted with payment
   const fine = (late_fine !== undefined && late_fine !== null && parseFloat(late_fine) > 0)
     ? parseFloat(late_fine)
     : (payment.late_fine && parseFloat(payment.late_fine) > 0 ? parseFloat(payment.late_fine) : 0);
 
+  const actorTag = req.user.role === 'admin' ? '' : ` [Helper: ${req.user.name}]`;
+  const finalAdminNote = `${admin_note || (req.user.role === 'admin' ? '' : 'Approved')}${actorTag}`.trim() || null;
+
   db.prepare(`
     UPDATE payments 
     SET status = 'approved', admin_note = ?, late_fine = ?, reviewed_at = CURRENT_TIMESTAMP 
     WHERE id = ?
-  `).run(admin_note || null, fine, req.params.id);
+  `).run(finalAdminNote, fine, req.params.id);
 
   // Settle member's unpaid late fines if fine was paid/approved
   if (fine > 0) {
@@ -221,27 +227,50 @@ router.put('/:id/approve', authMiddleware, adminOnly, (req, res) => {
   notifyAllMembers(
     db,
     `✅ पेमेंट स्वीकृत - ${member?.name || 'सदस्य'}`,
-    `${member?.name || 'सदस्य'} की ₹${payment.amount}${fineMsg}${repMsg} की पेमेंट (${payment.month}/${payment.year}) एडमिन द्वारा स्वीकृत हो गई है।`,
+    `${member?.name || 'सदस्य'} की ₹${payment.amount}${fineMsg}${repMsg} की पेमेंट (${payment.month}/${payment.year}) स्वीकृत हो गई है।`,
     'payment_approved_broadcast',
     payment.user_id
   );
 
+  if (req.user.role !== 'admin') {
+    notifyAdmins(
+      db,
+      `🛡️ हेल्पर अपडेट: पेमेंट अप्रूव`,
+      `${req.user.name} (Helper) ने ${member?.name || 'सदस्य'} की ₹${payment.amount}${fineMsg}${repMsg} की पेमेंट (${payment.month}/${payment.year}) अप्रूव की है।`,
+      'info'
+    );
+  }
+
   res.json({ message: 'Payment approve ho gaya! ✅' });
 });
 
-// Reject payment (admin)
-router.put('/:id/reject', authMiddleware, adminOnly, (req, res) => {
+// Reject payment (Main Admin or Payment-Helper — Helpers cannot self-reject)
+router.put('/:id/reject', authMiddleware, requirePermission('can_approve_payments'), (req, res) => {
   const { admin_note } = req.body;
   const payment = db.prepare('SELECT * FROM payments WHERE id = ?').get(req.params.id);
   if (!payment) return res.status(404).json({ error: 'Payment nahi mila.' });
   if (payment.status !== 'pending') return res.status(400).json({ error: 'Yeh payment already review ho chuka hai.' });
+  if (req.user.role !== 'admin' && Number(payment.user_id) === Number(req.user.id)) {
+    return res.status(403).json({ error: 'सुरक्षा नियम: आप अपनी खुद की पेमेंट रिजेक्ट नहीं कर सकते।' });
+  }
+
+  const actorTag = req.user.role === 'admin' ? '' : ` [Helper: ${req.user.name}]`;
+  const finalRejectNote = `${admin_note || 'Rejected'}${actorTag}`.trim();
 
   db.prepare(`
     UPDATE payments SET status = 'rejected', admin_note = ?, reviewed_at = CURRENT_TIMESTAMP WHERE id = ?
-  `).run(admin_note || null, req.params.id);
+  `).run(finalRejectNote, req.params.id);
 
   // Notify member
   const member = db.prepare('SELECT name, phone FROM users WHERE id = ?').get(payment.user_id);
+  if (req.user.role !== 'admin') {
+    notifyAdmins(
+      db,
+      `🛡️ हेल्पर अपडेट: पेमेंट रिजेक्ट`,
+      `${req.user.name} (Helper) ने ${member?.name || 'सदस्य'} की ₹${payment.amount} पेमेंट रिजेक्ट की है। कारण: ${admin_note || '-'}`,
+      'info'
+    );
+  }
   if (member) {
     notifyWhatsApp(member.phone, `❌ Aapka payment reject ho gaya.\nAmount: Rs. ${payment.amount}\nMonth: ${payment.month}/${payment.year}\nReason: ${admin_note || 'Admin ne check kiya'}\nDobara submit karein.\n- Apna Club`);
   }

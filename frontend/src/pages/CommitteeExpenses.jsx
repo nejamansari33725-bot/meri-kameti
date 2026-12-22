@@ -4,8 +4,9 @@ import api, { getImageUrl } from '../api/axios'
 import { useAuth } from '../context/AuthContext'
 
 export default function CommitteeExpenses() {
-  const { user } = useAuth()
+  const { user, hasPermission } = useAuth()
   const isAdmin = user?.role === 'admin'
+  const canAddExpense = isAdmin || hasPermission('can_add_expenses')
 
   const [expenses, setExpenses] = useState([])
   const [totalExpense, setTotalExpense] = useState(0)
@@ -70,9 +71,9 @@ export default function CommitteeExpenses() {
     setShowForm(true)
   }
 
-  const handleSubmit = async (e) => {
+    const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!isAdmin) return
+    if (!canAddExpense || (editingExpense && !isAdmin)) return
 
     const cleanTitle = title.trim()
     const numAmount = parseFloat(amount)
@@ -172,7 +173,7 @@ export default function CommitteeExpenses() {
           </p>
         </div>
 
-        {isAdmin ? (
+        {canAddExpense ? (
           <button
             onClick={openAddForm}
             className="bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2.5 rounded-xl shadow-md shadow-rose-600/20 flex items-center gap-2 transition-all text-sm"
@@ -267,7 +268,7 @@ export default function CommitteeExpenses() {
           <div className="text-center py-12 space-y-2">
             <div className="text-4xl">🧾</div>
             <p className="text-slate-600 font-semibold">अभी तक कोई कमिटी खर्च दर्ज नहीं हुआ है।</p>
-            {isAdmin && (
+            {canAddExpense && (
               <button
                 onClick={openAddForm}
                 className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-rose-600 hover:underline"
@@ -347,8 +348,8 @@ export default function CommitteeExpenses() {
         )}
       </div>
 
-      {/* Admin Add / Edit Expense Modal */}
-      {isAdmin && showForm && (
+      {/* Admin / Expense-Helper Add Modal (Only Main Admin can edit) */}
+      {((editingExpense && isAdmin) || (!editingExpense && canAddExpense)) && showForm && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center border-b border-slate-100 pb-3">

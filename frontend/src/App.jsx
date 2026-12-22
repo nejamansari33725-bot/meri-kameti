@@ -11,6 +11,7 @@ import SubmitPayment from './pages/member/SubmitPayment'
 import PaymentHistory from './pages/member/PaymentHistory'
 import KhataLedger from './pages/KhataLedger'
 import CommitteeExpenses from './pages/CommitteeExpenses'
+import HelperPanel from './pages/HelperPanel'
 import AdminDashboard from './pages/admin/AdminDashboard'
 import Approvals from './pages/admin/Approvals'
 import Members from './pages/admin/Members'
@@ -37,11 +38,12 @@ function AppRoutes() {
           <Route path="/history" element={<ProtectedRoute><PaymentHistory /></ProtectedRoute>} />
           <Route path="/ledger" element={<ProtectedRoute><KhataLedger /></ProtectedRoute>} />
           <Route path="/expenses" element={<ProtectedRoute><CommitteeExpenses /></ProtectedRoute>} />
+          <Route path="/helper" element={<ProtectedRoute anyHelperPermission><HelperPanel /></ProtectedRoute>} />
 
           {/* Admin routes */}
           <Route path="/admin" element={<ProtectedRoute adminOnly><AdminDashboard /></ProtectedRoute>} />
           <Route path="/admin/ledger" element={<ProtectedRoute adminOnly><KhataLedger /></ProtectedRoute>} />
-          <Route path="/admin/approvals" element={<ProtectedRoute adminOnly><Approvals /></ProtectedRoute>} />
+          <Route path="/admin/approvals" element={<ProtectedRoute requiredPermission="can_approve_payments"><Approvals /></ProtectedRoute>} />
           <Route path="/admin/members" element={<ProtectedRoute adminOnly><Members /></ProtectedRoute>} />
           <Route path="/admin/committee" element={<ProtectedRoute adminOnly><CommitteeWinner /></ProtectedRoute>} />
           <Route path="/admin/reports" element={<ProtectedRoute adminOnly><Reports /></ProtectedRoute>} />
