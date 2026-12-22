@@ -196,7 +196,8 @@ router.get('/export-csv', authMiddleware, adminOnly, (req, res) => {
 
     if (exportType === 'monthly') {
       const now = new Date();
-      const m = parseInt(req.query.month, 10) || (now.getMonth() + 1);
+      const rawM = parseInt(req.query.month, 10) || (now.getMonth() + 1);
+      const m = rawM >= 1 && rawM <= 12 ? rawM : (now.getMonth() + 1);
       const y = parseInt(req.query.year, 10) || now.getFullYear();
       const payments = db.prepare(`
         SELECT p.*, u.name as member_name, u.phone as member_phone

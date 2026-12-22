@@ -9,11 +9,22 @@ const MONTH_NAMES = ['', 'January', 'February', 'March', 'April', 'May', 'June',
 export default function PaymentHistory() {
   const { user } = useAuth()
   const [payments, setPayments] = useState([])
+  const [memberProfile, setMemberProfile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [selectedReceipt, setSelectedReceipt] = useState(null)
 
   useEffect(() => {
-    api.get('/payments/my').then(res => setPayments(res.data.data)).finally(() => setLoading(false))
+    Promise.all([
+      api.get('/payments/my'),
+      api.get('/auth/me').catch(() => null)
+    ])
+      .then(([payRes, meRes]) => {
+        setPayments(payRes.data?.data || [])
+        if (meRes?.data?.data) {
+          setMemberProfile(meRes.data.data)
+        }
+      })
+      .finally(() => setLoading(false))
   }, [])
 
   if (loading) return (
@@ -123,8 +134,8 @@ export default function PaymentHistory() {
 
       <ReceiptPreviewModal
         payment={selectedReceipt}
-        memberName={user?.name}
-        memberPhone={user?.phone}
+        memberName={memberProfile?.name || user?.name}
+        memberPhone={memberProfile?.phone || user?.phone}
         onClose={() => setSelectedReceipt(null)}
       />
     </div>

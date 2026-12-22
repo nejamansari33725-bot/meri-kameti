@@ -94,11 +94,11 @@ export function downloadPaymentReceiptPng({ payment, memberName, memberPhone }) 
 
   ctx.fillStyle = '#0f172a'
   ctx.font = 'bold 30px system-ui, sans-serif'
-  ctx.fillText(memberName || 'Apna Club Member', 115, 405)
+  ctx.fillText(memberName || 'Apna Club Member', 115, 405, 670)
 
   ctx.fillStyle = '#475569'
   ctx.font = '600 20px system-ui, sans-serif'
-  ctx.fillText(`मोबाइल: ${memberPhone || '-'}    •    माह: ${periodLabel}`, 115, 440)
+  ctx.fillText(`मोबाइल: ${memberPhone || '-'}    •    माह: ${periodLabel}`, 115, 440, 670)
 
   // Amount Breakdown Rows
   const rows = [

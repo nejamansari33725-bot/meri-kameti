@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 const SLICE_COLORS = [
   '#059669', '#0284c7', '#d97706', '#7c3aed',
@@ -44,6 +44,12 @@ export default function LuckyDrawWheel({
   const [rotation, setRotation] = useState(0)
   const [spinning, setSpinning] = useState(false)
   const [pickedWinner, setPickedWinner] = useState(null)
+
+  useEffect(() => {
+    if (!spinning) {
+      setPickedWinner(null)
+    }
+  }, [monthName, year, allMembers])
 
   const candidates = useMemo(() => {
     return allMembers.filter((m) => {
