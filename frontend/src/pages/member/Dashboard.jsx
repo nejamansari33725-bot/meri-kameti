@@ -613,9 +613,14 @@ export default function MemberDashboard() {
                     ₹
                   </div>
                   <div>
-                    <span className="font-bold text-slate-800 text-sm">₹ {p.amount?.toLocaleString('en-IN')}</span>
+                    <span className="font-bold text-slate-800 text-sm">
+                      ₹ {((Number(p.amount) || 0) + (Number(p.repayment_amount) || 0) + (Number(p.late_fine) || 0)).toLocaleString('en-IN')}
+                    </span>
                     {p.repayment_amount > 0 && (
-                      <span className="text-xs text-indigo-700 font-bold ml-1.5">(+ ₹{p.repayment_amount} वापसी)</span>
+                      <span className="text-xs text-indigo-700 font-bold ml-1.5">(वापसी: ₹{p.repayment_amount})</span>
+                    )}
+                    {p.late_fine > 0 && (
+                      <span className="text-xs text-amber-700 font-bold ml-1.5">(लेट फाइन: ₹{p.late_fine})</span>
                     )}
                     <span className="text-xs text-slate-500 ml-2">({MONTH_NAMES[p.month]} {p.year})</span>
                     <p className="text-[11px] text-slate-400 font-mono">Ref: {p.reference_no || 'N/A'}</p>

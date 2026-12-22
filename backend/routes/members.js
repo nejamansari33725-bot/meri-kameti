@@ -86,6 +86,7 @@ router.get('/ledger', authMiddleware, (req, res) => {
       'जमा (Payment Deposit)' as type_label,
       p.amount,
       COALESCE(p.late_fine, 0) as late_fine,
+      COALESCE(p.repayment_amount, 0) as repayment_amount,
       p.month,
       p.year,
       p.reference_no,

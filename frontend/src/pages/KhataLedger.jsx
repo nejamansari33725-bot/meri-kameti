@@ -401,13 +401,18 @@ export default function KhataLedger() {
                             </>
                           )}
                           {t.late_fine > 0 && <span className="ml-2 text-amber-700 font-bold">(लेट फाइन: ₹{t.late_fine})</span>}
+                          {t.repayment_amount > 0 && <span className="ml-2 text-indigo-700 font-bold">(वापसी: ₹{t.repayment_amount})</span>}
                         </div>
                       </div>
                     </div>
 
                     <div className="text-right">
                       <div className={`font-bold text-base ${t.type === 'credit' ? 'text-green-600' : 'text-red-600'}`}>
-                        {t.type === 'credit' ? '+' : '-'} ₹ {t.amount?.toLocaleString('en-IN')}
+                        {t.type === 'credit' ? '+' : '-'} ₹ {(
+                          t.type === 'credit'
+                            ? ((Number(t.amount) || 0) + (Number(t.repayment_amount) || 0) + (Number(t.late_fine) || 0))
+                            : (Number(t.amount) || 0)
+                        ).toLocaleString('en-IN')}
                       </div>
                       <div className="text-[11px] text-gray-400">
                         {new Date(t.date).toLocaleDateString()}
@@ -531,6 +536,11 @@ export default function KhataLedger() {
                                 लेट फाइन: ₹{p.late_fine}
                               </span>
                             )}
+                            {p.repayment_amount > 0 && (
+                              <span className="ml-2 bg-indigo-100 text-indigo-900 text-[10px] px-1.5 py-0.5 rounded font-bold">
+                                वापसी: ₹{p.repayment_amount}
+                              </span>
+                            )}
                             <span className="text-gray-400 block text-[10px]">
                               {new Date(p.submitted_at).toLocaleDateString()}
                             </span>
@@ -538,7 +548,7 @@ export default function KhataLedger() {
                           <div className="text-right flex items-center gap-2">
                             <div>
                               <span className="font-bold text-green-700 block">
-                                + ₹ {p.amount?.toLocaleString('en-IN')}
+                                + ₹ {((Number(p.amount) || 0) + (Number(p.repayment_amount) || 0) + (Number(p.late_fine) || 0)).toLocaleString('en-IN')}
                               </span>
                               <span className={`inline-block px-1.5 py-0.5 rounded text-[10px] ${
                                 p.status === 'approved' ? 'bg-green-100 text-green-700' :
