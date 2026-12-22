@@ -299,11 +299,13 @@ router.get('/backup-data', allowAdminOrSecret, (req, res) => {
     let payout_requests = [];
     let notifications = [];
     let committee_expenses = [];
+    let activity_logs = [];
 
     try { late_fines = db.prepare('SELECT * FROM late_fines').all(); } catch (e) {}
     try { payout_requests = db.prepare('SELECT * FROM payout_requests').all(); } catch (e) {}
     try { notifications = db.prepare('SELECT * FROM notifications').all(); } catch (e) {}
     try { committee_expenses = db.prepare('SELECT * FROM committee_expenses').all(); } catch (e) {}
+    try { activity_logs = db.prepare('SELECT * FROM activity_logs').all(); } catch (e) {}
 
     const backupPayload = {
       app: 'Apna Club',
@@ -317,7 +319,8 @@ router.get('/backup-data', allowAdminOrSecret, (req, res) => {
         late_fines: late_fines.length,
         payout_requests: payout_requests.length,
         notifications: notifications.length,
-        committee_expenses: committee_expenses.length
+        committee_expenses: committee_expenses.length,
+        activity_logs: activity_logs.length
       },
       data: {
         users,
@@ -327,7 +330,8 @@ router.get('/backup-data', allowAdminOrSecret, (req, res) => {
         late_fines,
         payout_requests,
         notifications,
-        committee_expenses
+        committee_expenses,
+        activity_logs
       }
     };
 
@@ -432,6 +436,14 @@ router.post('/restore-data', allowAdminOrSecret, (req, res) => {
       insertExpense = db.prepare(`
         INSERT OR REPLACE INTO committee_expenses (id, title, amount, expense_date, note, receipt_path, created_by, created_at)
         VALUES (@id, @title, @amount, @expense_date, @note, @receipt_path, @created_by, @created_at)
+      `);
+    } catch (e) {}
+
+    let insertActivityLog = null;
+    try {
+      insertActivityLog = db.prepare(`
+        INSERT OR REPLACE INTO activity_logs (id, actor_id, actor_name, actor_role, action_type, target_name, details, created_at)
+        VALUES (@id, @actor_id, @actor_name, @actor_role, @action_type, @target_name, @details, @created_at)
       `);
     } catch (e) {}
 
@@ -560,6 +572,21 @@ router.post('/restore-data', allowAdminOrSecret, (req, res) => {
           });
         }
       }
+
+      if (insertActivityLog && Array.isArray(data.activity_logs)) {
+        for (const lg of data.activity_logs) {
+          insertActivityLog.run({
+            id: lg.id,
+            actor_id: lg.actor_id || null,
+            actor_name: lg.actor_name || 'Admin',
+            actor_role: lg.actor_role || 'admin',
+            action_type: lg.action_type || 'info',
+            target_name: lg.target_name || null,
+            details: lg.details || '',
+            created_at: lg.created_at || new Date().toISOString()
+          });
+        }
+      }
     });
 
     restoreTransaction();
@@ -569,12 +596,30 @@ router.post('/restore-data', allowAdminOrSecret, (req, res) => {
         users: (data.users || []).length,
         payments: (data.payments || []).length,
         committee_rounds: (data.committee_rounds || []).length,
-        committee_expenses: (data.committee_expenses || []).length
+        committee_expenses: (data.committee_expenses || []).length,
+        activity_logs: (data.activity_logs || []).length
       }
     });
   } catch (err) {
     console.error('Restore error:', err);
     res.status(500).json({ error: 'डेटा रिस्टोर करने में त्रुटि: ' + err.message });
+  }
+});
+
+// Get Audit / Activity Log (Main Admin Only)
+router.get('/activity-logs', authMiddleware, adminOnly, (req, res) => {
+  try {
+    const limit = Math.min(500, Math.max(10, parseInt(req.query.limit, 10) || 200));
+    const logs = db.prepare(`
+      SELECT * FROM activity_logs
+      ORDER BY id DESC
+      LIMIT ?
+    `).all(limit);
+
+    res.json({ data: logs });
+  } catch (err) {
+    console.error('Activity logs fetch error:', err);
+    res.status(500).json({ error: 'Activity logs load nahi huye: ' + err.message });
   }
 });
 

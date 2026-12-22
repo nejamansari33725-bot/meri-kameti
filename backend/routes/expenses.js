@@ -4,6 +4,7 @@ const db = require('../database');
 const { authMiddleware, adminOnly, requirePermission } = require('../middleware/auth');
 const { createImageUpload, persistUploadedFile } = require('../utils/uploadHelper');
 const { notifyAllMembers, notifyAdmins } = require('../utils/notifyHelper');
+const { logActivity } = require('../utils/auditHelper');
 
 const upload = createImageUpload('रसीद (Receipt) के लिए सिर्फ इमेज फाइल (jpg, png, gif, webp) अपलोड करें।');
 
@@ -82,6 +83,14 @@ router.post('/', authMiddleware, requirePermission('can_add_expenses'), upload.s
       );
     }
 
+    logActivity(
+      db,
+      req.user,
+      'expense_added',
+      cleanTitle,
+      `₹${formattedAmt} कमिटी खर्च जोड़ा (${cleanDate})${cleanNote ? ` • नोट: ${cleanNote}` : ''}`
+    );
+
     res.status(201).json({
       message: `₹${formattedAmt} का कमिटी खर्च सफलतापूर्वक जुड़ गया और ${notifiedCount} सदस्यों को सूचना भेज दी गई! ✅`,
       data: created,
@@ -136,6 +145,14 @@ router.put('/:id', authMiddleware, adminOnly, upload.single('receipt'), async (r
       WHERE ce.id = ?
     `).get(id);
 
+    logActivity(
+      db,
+      req.user,
+      'expense_edited',
+      cleanTitle,
+      `कमिटी खर्च अपडेट किया: ₹${numericAmount.toLocaleString('en-IN')} (${cleanDate})`
+    );
+
     res.json({
       message: 'कमिटी खर्च अपडेट हो गया! ✅',
       data: updated
@@ -156,6 +173,13 @@ router.delete('/:id', authMiddleware, adminOnly, (req, res) => {
     }
 
     db.prepare('DELETE FROM committee_expenses WHERE id = ?').run(id);
+    logActivity(
+      db,
+      req.user,
+      'expense_deleted',
+      existing.title,
+      `₹${Number(existing.amount || 0).toLocaleString('en-IN')} का कमिटी खर्च हटाया गया`
+    );
     res.json({ message: 'कमिटी खर्च हटा दिया गया और नेट बैलेंस अपडेट हो गया। 🗑️' });
   } catch (err) {
     console.error('Delete expense error:', err);

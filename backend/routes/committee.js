@@ -5,6 +5,7 @@ const { authMiddleware, adminOnly, requirePermission } = require('../middleware/
 const { notifyWhatsApp } = require('../utils/whatsapp');
 const { getMembersWithLedger, calculateOverallTotals } = require('../utils/ledger');
 const { notifyAdmins, insertNotificationRaw, trimNotifications } = require('../utils/notifyHelper');
+const { logActivity } = require('../utils/auditHelper');
 
 const MONTH_NAMES = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -174,6 +175,14 @@ router.post('/rounds', authMiddleware, adminOnly, (req, res) => {
   }
   if (activeUsers.length > 0) trimNotifications(db);
 
+  logActivity(
+    db,
+    req.user,
+    'winner_set',
+    winner?.name || `Member #${winner_user_id}`,
+    `${mName} ${year} का कमिटी विनर सेट किया गया (पेआउट: ₹${actualPayout})`
+  );
+
   res.json({ message: `${winner?.name} ko winner set kar diya gaya! (Rs. ${actualPayout})` });
 });
 
@@ -233,6 +242,13 @@ router.post('/remind-unpaid', authMiddleware, requirePermission('can_send_remind
 
     if (unpaidMembers.length > 0) {
       trimNotifications(db);
+      logActivity(
+        db,
+        req.user,
+        'unpaid_reminded',
+        `${mName} ${y}`,
+        `${unpaidMembers.length} बाकी सदस्यों को किश्त रिमाइंडर नोटिफिकेशन भेजा गया`
+      );
       if (req.user.role !== 'admin') {
         notifyAdmins(
           db,

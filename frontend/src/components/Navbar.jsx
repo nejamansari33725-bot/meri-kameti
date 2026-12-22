@@ -58,6 +58,7 @@ export default function Navbar() {
     { to: '/admin/members', label: '👥 मेम्बर्स / Members' },
     { to: '/admin/committee', label: '🏆 विनर चुनें / Winner' },
     { to: '/admin/reports', label: '📊 रिपोर्ट्स / Reports' },
+    { to: '/admin/activity', label: '📜 लॉग / Activity' },
     { to: '/profile', label: '👤 प्रोफ़ाइल / Profile' },
     { to: '/admin/settings', label: '⚙️ सेटिंग्स / Settings' },
   ]

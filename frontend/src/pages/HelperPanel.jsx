@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import api, { getImageUrl } from '../api/axios'
 import { useAuth } from '../context/AuthContext'
 import { getYearOptions } from '../utils/dateOptions'
+import { buildMonthStatusMessage, copyTextToClipboard } from '../utils/whatsappStatus'
 
 const MONTH_NAMES = ['', 'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December']
@@ -391,16 +392,38 @@ export default function HelperPanel() {
               </h2>
               <p className="text-xs text-slate-500">बाकी सदस्यों को WhatsApp या ऐप रिमाइंडर भेजें</p>
             </div>
-            {unpaidMembers.length > 0 && (
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                disabled={actionLoading}
-                onClick={handleRemindAllUnpaid}
-                className="bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-xs font-bold px-4 py-2 rounded-xl shadow"
+                onClick={async () => {
+                  const totalCol = membersStatus.reduce((s, m) => s + (parseFloat(m.amount || 0)), 0)
+                  const txt = buildMonthStatusMessage({
+                    monthLabel,
+                    membersStatus,
+                    totalCollected: totalCol
+                  })
+                  try {
+                    await copyTextToClipboard(txt)
+                    toast.success('📋 व्हाट्सएप स्टेटस लिस्ट कॉपी हो गई! अब ग्रुप में पेस्ट करें ✅')
+                  } catch {
+                    toast.error('कॉपी नहीं हो सका।')
+                  }
+                }}
+                className="bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow flex items-center gap-1"
               >
-                🔔 सभी को ऐप रिमाइंडर भेजें
+                <span>📋</span> WhatsApp स्टेटस कॉपी
               </button>
-            )}
+              {unpaidMembers.length > 0 && (
+                <button
+                  type="button"
+                  disabled={actionLoading}
+                  onClick={handleRemindAllUnpaid}
+                  className="bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-xs font-bold px-4 py-2 rounded-xl shadow"
+                >
+                  🔔 सभी को ऐप रिमाइंडर भेजें
+                </button>
+              )}
+            </div>
           </div>
 
           {unpaidMembers.length === 0 ? (

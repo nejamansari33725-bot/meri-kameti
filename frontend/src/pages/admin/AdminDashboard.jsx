@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api, { getImageUrl } from '../../api/axios'
 import KametiRulesCard from '../../components/KametiRulesCard'
+import { buildMonthStatusMessage, copyTextToClipboard } from '../../utils/whatsappStatus'
 
 const MONTH_NAMES = ['', 'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December']
@@ -712,6 +713,26 @@ export default function AdminDashboard() {
               </div>
 
               <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const txt = buildMonthStatusMessage({
+                      monthLabel: mLabel,
+                      membersStatus,
+                      totalCollected: summary.totalCollected,
+                      whatsappLink
+                    })
+                    try {
+                      await copyTextToClipboard(txt)
+                      toast.success('📋 व्हाट्सएप स्टेटस लिस्ट कॉपी हो गई! अब ग्रुप में पेस्ट करें ✅')
+                    } catch {
+                      toast.error('कॉपी नहीं हो सका।')
+                    }
+                  }}
+                  className="bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm flex items-center gap-1.5"
+                >
+                  <span>📋</span> WhatsApp स्टेटस कॉपी
+                </button>
                 {unpaidMembers.length > 0 && (
                   <button
                     type="button"
@@ -789,7 +810,7 @@ export default function AdminDashboard() {
         <h2 className="text-sm font-extrabold text-slate-800 uppercase tracking-wider mb-3">
           ⚡ त्वरित एक्शन (Quick Actions)
         </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
           <Link to="/admin/approvals" className="card p-4 text-center card-hover group border-amber-200/80 bg-amber-50/30">
             <div className="text-2xl group-hover:scale-110 transition-transform">✅</div>
             <div className="text-xs font-bold text-slate-900 mt-2">पेमेंट अप्रूव</div>
@@ -832,6 +853,12 @@ export default function AdminDashboard() {
                 {pendingMembers.length} नए
               </span>
             )}
+          </Link>
+
+          <Link to="/admin/activity" className="card p-4 text-center card-hover group border-indigo-200/80 bg-indigo-50/30">
+            <div className="text-2xl group-hover:scale-110 transition-transform">📜</div>
+            <div className="text-xs font-bold text-slate-900 mt-2">एक्टिविटी लॉग</div>
+            <span className="text-[10px] text-indigo-700 font-medium">Audit Trail</span>
           </Link>
 
           <Link to="/admin/settings" className="card p-4 text-center card-hover group border-slate-300/80 bg-slate-50/50">

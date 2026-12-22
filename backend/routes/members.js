@@ -10,6 +10,7 @@ const {
   settleMemberLateFines
 } = require('../utils/ledger');
 const { createNotification, notifyAllMembers, notifyAdmins } = require('../utils/notifyHelper');
+const { logActivity } = require('../utils/auditHelper');
 const bcrypt = require('bcryptjs');
 
 const MONTH_NAMES = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -58,6 +59,7 @@ router.put('/:id/approve-registration', authMiddleware, requirePermission('can_a
     );
   }
 
+  logActivity(db, req.user, 'member_approved', user.name, `${user.name} (${user.phone}) का सदस्य रजिस्ट्रेशन अप्रूव किया गया`);
   res.json({ message: `${user.name} ka account approve ho gaya! Ab yeh login kar sakte hain. ✅` });
 });
 
@@ -79,6 +81,7 @@ router.put('/:id/reject-registration', authMiddleware, requirePermission('can_ap
     );
   }
 
+  logActivity(db, req.user, 'member_rejected', user.name, `${user.name} (${user.phone}) का सदस्य रजिस्ट्रेशन रिजेक्ट किया गया`);
   res.json({ message: `${user.name} ka registration request reject kar diya gaya.` });
 });
 
@@ -121,6 +124,14 @@ router.put('/:id/permissions', authMiddleware, adminOnly, async (req, res) => {
         ? `Main Admin ने आपको Co-Manager / Helper की जिम्मेदारी दी है: ${grantedNames.join(', ')}। अब आपको ऐप में "🛡️ हेल्पर पैनल" दिखेगा।`
         : 'Main Admin ने आपकी Helper / Co-Manager permissions हटा दी हैं।',
       'ledger_update'
+    );
+
+    logActivity(
+      db,
+      req.user,
+      'helper_permissions',
+      member.name,
+      enabledCount > 0 ? `Helper पावर्स दी गईं: ${grantedNames.join(', ')}` : 'सभी Helper पावर्स हटाई गईं'
     );
 
     try {
@@ -427,6 +438,14 @@ router.post('/:id/add-khata-entry', authMiddleware, requirePermission('can_add_c
       );
     }
 
+    logActivity(
+      db,
+      req.user,
+      'khata_entry',
+      member.name,
+      `${mName} ${y} के लिए ₹${numericAmount.toLocaleString('en-IN')} (${typeLabel}) जोड़ा${cleanNote ? ` • ${cleanNote}` : ''}`
+    );
+
     try {
       await db.syncToGitHub();
     } catch (e) {}
@@ -487,6 +506,14 @@ router.put('/:id/ledger-adjustment', authMiddleware, adminOnly, async (req, res)
     'ledger_update'
   );
 
+  logActivity(
+    db,
+    req.user,
+    'khata_override',
+    member.name,
+    `खाता कुल हिसाब बदला (जमा: ₹${creditVal ?? 0}, उठाया: ₹${debitVal ?? 0}, फाइन: ₹${fineVal ?? 0}, बकाया: ₹${fineDueVal ?? 0})${fullNote ? ` • ${fullNote}` : ''}`
+  );
+
   // Explicit sync to GitHub so the changes are saved permanently
   try {
     await db.syncToGitHub();
@@ -539,6 +566,7 @@ router.delete('/:id', authMiddleware, adminOnly, (req, res) => {
 
   try {
     deleteTx();
+    logActivity(db, req.user, 'member_deleted', member.name, `${member.name} (${member.phone}) को कमिटी से हटाया गया`);
     if (member.phone) {
       notifyWhatsApp(member.phone, `Aapka account Apna Club se remove kar diya gaya hai.`);
     }
@@ -609,6 +637,7 @@ router.post('/:id/late-fine', authMiddleware, adminOnly, (req, res) => {
     notifyWhatsApp(member.phone, `⚠️ Apna Club Notice: Admin dwara aapke khate me Rs. ${fineAmount} ka Late Fine Due lagaya gaya hai (${MONTH_NAMES[m]} ${y}).\nKul Bakaya Late Fine: Rs. ${totalDue}\nKaran: ${reason || 'Kisht time par jama na karne par'}\nKripya Pay page par jakar ise jama karein: https://apnaclub.vercel.app/pay\n- Apna Club`);
   }
 
+  logActivity(db, req.user, 'late_fine_added', member.name, `${MONTH_NAMES[m]} ${y} के लिए ₹${fineAmount} लेट फाइन लगाया (${reasonText})`);
   res.json({ 
     message: `${member.name} के खाते में ₹${fineAmount} का लेट फाइन बकाया (Due) दर्ज हो गया! ✅`,
     data: {
@@ -659,6 +688,7 @@ router.delete('/:id/late-fine/:fineId', authMiddleware, adminOnly, async (req, r
     }
   } catch(e) {}
 
+  logActivity(db, req.user, 'late_fine_waived', `Member #${memberId}`, `₹${fine.amount} लेट फाइन माफ़/हटाया गया (बाकी: ₹${remainingDue})`);
   try {
     await db.syncToGitHub();
   } catch(e) {}
@@ -681,6 +711,7 @@ router.post('/:id/late-fine/waive-all', authMiddleware, adminOnly, async (req, r
     db.prepare("DELETE FROM notifications WHERE user_id = ? AND type = 'late_fine'").run(memberId);
   } catch(e) {}
 
+  logActivity(db, req.user, 'late_fine_waived', member.name, `${member.name} के सभी बकाया लेट फाइन माफ़ किए गए`);
   try {
     await db.syncToGitHub();
   } catch(e) {}
@@ -717,6 +748,7 @@ router.put('/:id/edit-details', authMiddleware, adminOnly, async (req, res) => {
   }
 
   db.prepare('UPDATE users SET name = ?, phone = ? WHERE id = ?').run(updatedName, updatedPhone, memberId);
+  logActivity(db, req.user, 'member_edited', updatedName, `विवरण अपडेट: ${updatedName} (${updatedPhone})`);
   await db.syncToGitHub();
 
   res.json({
@@ -743,6 +775,7 @@ router.put('/:id/reset-password', authMiddleware, adminOnly, async (req, res) =>
 
   const hashedPassword = bcrypt.hashSync(pass, 10);
   db.prepare('UPDATE users SET password = ? WHERE id = ?').run(hashedPassword, memberId);
+  logActivity(db, req.user, 'password_reset', member.name, `${member.name} (${member.phone}) का पासवर्ड रीसेट किया गया`);
 
   // Immediately commit updated password to GitHub
   await db.syncToGitHub();

@@ -3,6 +3,7 @@ const router = express.Router();
 const db = require('../database');
 const { authMiddleware, adminOnly } = require('../middleware/auth');
 const { createImageUpload, persistUploadedFile } = require('../utils/uploadHelper');
+const { logActivity } = require('../utils/auditHelper');
 
 const upload = createImageUpload('Sirf images allow hain (jpg, png, webp).');
 
@@ -52,6 +53,14 @@ router.put('/', authMiddleware, adminOnly, upload.single('qr_image'), async (req
   const rows = db.prepare('SELECT key, value FROM settings').all();
   const updated = {};
   rows.forEach(r => { updated[r.key] = r.value; });
+
+  logActivity(
+    db,
+    req.user,
+    'settings_updated',
+    committee_name || 'Apna Club',
+    `कमिटी नियम/सेटिंग्स अपडेट (लेट फाइन: ₹${default_late_fine ?? '-'}, किश्त: ₹${monthly_amount || '-'}, अंतिम तारीख: ${due_day || '-'})`
+  );
 
   res.json({ message: 'Settings successfully update ho gayi! ✅', data: updated });
 });

@@ -18,6 +18,7 @@ import Members from './pages/admin/Members'
 import CommitteeWinner from './pages/admin/CommitteeWinner'
 import Reports from './pages/admin/Reports'
 import AdminSettings from './pages/admin/AdminSettings'
+import ActivityLog from './pages/admin/ActivityLog'
 import Profile from './pages/member/Profile'
 
 function AppRoutes() {
@@ -47,6 +48,7 @@ function AppRoutes() {
           <Route path="/admin/members" element={<ProtectedRoute adminOnly><Members /></ProtectedRoute>} />
           <Route path="/admin/committee" element={<ProtectedRoute adminOnly><CommitteeWinner /></ProtectedRoute>} />
           <Route path="/admin/reports" element={<ProtectedRoute adminOnly><Reports /></ProtectedRoute>} />
+          <Route path="/admin/activity" element={<ProtectedRoute adminOnly><ActivityLog /></ProtectedRoute>} />
           <Route path="/admin/settings" element={<ProtectedRoute adminOnly><AdminSettings /></ProtectedRoute>} />
 
           {/* Default redirect */}

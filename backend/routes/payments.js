@@ -6,6 +6,7 @@ const { notifyWhatsApp } = require('../utils/whatsapp');
 const { createImageUpload, persistUploadedFile } = require('../utils/uploadHelper');
 const { notifyAdmins, createNotification, notifyAllMembers } = require('../utils/notifyHelper');
 const { applyApprovedPaymentToCustomLedger, settleMemberLateFines } = require('../utils/ledger');
+const { logActivity } = require('../utils/auditHelper');
 
 const upload = createImageUpload('Sirf images allow hain (jpg, png, gif, webp).');
 
@@ -241,6 +242,14 @@ router.put('/:id/approve', authMiddleware, requirePermission('can_approve_paymen
     );
   }
 
+  logActivity(
+    db,
+    req.user,
+    'payment_approved',
+    member?.name || `Member #${payment.user_id}`,
+    `₹${payment.amount}${fineMsg}${repMsg} पेमेंट (${payment.month}/${payment.year}) स्वीकृत की गई`
+  );
+
   res.json({ message: 'Payment approve ho gaya! ✅' });
 });
 
@@ -286,6 +295,14 @@ router.put('/:id/reject', authMiddleware, requirePermission('can_approve_payment
       `आपकी ₹${payment.amount} की पेमेंट अस्वीकृत कर दी गई है। कारण: ${admin_note || 'एडमिन द्वारा चेक किया गया'}`
     );
   } catch (err) {}
+
+  logActivity(
+    db,
+    req.user,
+    'payment_rejected',
+    member?.name || `Member #${payment.user_id}`,
+    `₹${payment.amount} पेमेंट (${payment.month}/${payment.year}) रिजेक्ट की गई • कारण: ${admin_note || '-'}`
+  );
 
   res.json({ message: 'Payment reject ho gaya.' });
 });

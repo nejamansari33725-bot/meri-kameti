@@ -318,6 +318,7 @@ function dumpDatabaseToJSON() {
     payout_requests: wrapper.prepare('SELECT * FROM payout_requests').all(),
     notifications: wrapper.prepare('SELECT * FROM notifications').all(),
     committee_expenses: wrapper.prepare('SELECT * FROM committee_expenses').all(),
+    activity_logs: wrapper.prepare('SELECT * FROM activity_logs').all(),
     exported_at: new Date().toISOString()
   };
 }
@@ -436,6 +437,17 @@ function createSchema() {
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (created_by) REFERENCES users(id)
     );
+
+    CREATE TABLE IF NOT EXISTS activity_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      actor_id INTEGER,
+      actor_name TEXT,
+      actor_role TEXT DEFAULT 'admin',
+      action_type TEXT NOT NULL,
+      target_name TEXT,
+      details TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
   `);
 
   try {
@@ -448,6 +460,7 @@ function populateTables(data) {
 
   db.exec('BEGIN TRANSACTION;');
   try {
+    if (Array.isArray(data.activity_logs)) db.exec('DELETE FROM activity_logs;');
     if (Array.isArray(data.committee_expenses)) db.exec('DELETE FROM committee_expenses;');
     if (Array.isArray(data.notifications)) db.exec('DELETE FROM notifications;');
     if (Array.isArray(data.payout_requests)) db.exec('DELETE FROM payout_requests;');
@@ -601,6 +614,24 @@ function populateTables(data) {
           ex.receipt_path || null,
           ex.created_by || null,
           ex.created_at || new Date().toISOString()
+        ]);
+      }
+    }
+
+    if (Array.isArray(data.activity_logs)) {
+      for (const lg of data.activity_logs) {
+        wrapper.prepare(`
+          INSERT OR REPLACE INTO activity_logs (id, actor_id, actor_name, actor_role, action_type, target_name, details, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        `)._runRaw([
+          lg.id,
+          lg.actor_id || null,
+          lg.actor_name || 'Admin',
+          lg.actor_role || 'admin',
+          lg.action_type || 'info',
+          lg.target_name || null,
+          lg.details || '',
+          lg.created_at || new Date().toISOString()
         ]);
       }
     }
