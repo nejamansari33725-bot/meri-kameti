@@ -1,4 +1,5 @@
 const MAX_NOTIFICATIONS = 500;
+const { queuePushNotification } = require('./pushHelper');
 
 function trimNotifications(db) {
   try {
@@ -19,6 +20,7 @@ function insertNotificationRaw(db, userId, title, message, type = 'info') {
     INSERT INTO notifications (user_id, title, message, type)
     VALUES (?, ?, ?, ?)
   `).run(userId, title, message, type);
+  queuePushNotification(userId, title, message, type);
 }
 
 /**

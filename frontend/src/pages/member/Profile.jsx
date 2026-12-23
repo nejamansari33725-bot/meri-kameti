@@ -2,6 +2,12 @@ import { useState, useEffect } from 'react'
 import toast from 'react-hot-toast'
 import api, { getImageUrl } from '../../api/axios'
 import { useAuth } from '../../context/AuthContext'
+import {
+  getCurrentPushStatus,
+  subscribeToPush,
+  unsubscribeFromPush,
+  sendTestPush
+} from '../../utils/pushNotifications'
 
 export default function Profile() {
   const { user, login, updateUserPhoto } = useAuth()
@@ -27,6 +33,13 @@ export default function Profile() {
   })
   const [savingPass, setSavingPass] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [pushState, setPushState] = useState({ supported: false, permission: 'default', subscribed: false, serverEnabled: false })
+  const [pushBusy, setPushBusy] = useState(false)
+
+  const refreshPush = async () => {
+    const st = await getCurrentPushStatus()
+    setPushState(st)
+  }
 
   const fetchProfile = async () => {
     try {
@@ -50,6 +63,7 @@ export default function Profile() {
 
   useEffect(() => {
     fetchProfile()
+    refreshPush()
   }, [])
 
   const handlePhotoSelect = (e) => {
@@ -412,6 +426,108 @@ export default function Profile() {
           </form>
         </div>
       )}
+
+      {/* Phone Home-Screen Push Notification Settings */}
+      <div className="card shadow-md border border-emerald-200/80 bg-gradient-to-br from-white to-emerald-50/40 space-y-3">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
+              <span>🔔</span>
+              <span>फ़ोन होम-स्क्रीन नोटिफिकेशन (Push Alerts)</span>
+            </h2>
+            <p className="text-xs text-slate-600 mt-0.5">
+              ऐप बंद होने पर भी पेमेंट अप्रूवल, लेट फाइन, रिमाइंडर और विनर के अलर्ट सीधे फ़ोन स्क्रीन पर पाएँ।
+            </p>
+          </div>
+          <span
+            className={`text-[11px] font-black px-2.5 py-1 rounded-full shrink-0 ${
+              pushState.subscribed
+                ? 'bg-emerald-100 text-emerald-800'
+                : pushState.permission === 'denied'
+                  ? 'bg-rose-100 text-rose-800'
+                  : 'bg-slate-200 text-slate-700'
+            }`}
+          >
+            {pushState.subscribed ? '✅ चालू है' : pushState.permission === 'denied' ? '🚫 Blocked' : 'बंद है'}
+          </span>
+        </div>
+
+        {!pushState.supported ? (
+          <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">
+            iPhone पर होम-स्क्रीन नोटिफिकेशन पाने के लिए पहले Safari से <strong>Add to Home Screen</strong> करके ऐप को होम-स्क्रीन आइकन से खोलें, फिर यहाँ चालू करें।
+          </p>
+        ) : pushState.permission === 'denied' ? (
+          <p className="text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-xl p-3">
+            आपने इस ब्राउज़र में नोटिफिकेशन Block किया हुआ है। फ़ोन के Chrome/App Info → Notifications में जाकर <strong>Allow</strong> करें।
+          </p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {!pushState.subscribed ? (
+              <button
+                type="button"
+                disabled={pushBusy || !pushState.serverEnabled}
+                onClick={async () => {
+                  setPushBusy(true)
+                  try {
+                    const res = await subscribeToPush()
+                    toast.success(res?.message || 'फ़ोन नोटिफिकेशन चालू हो गया! 🔔')
+                    await refreshPush()
+                  } catch (err) {
+                    toast.error(err?.message || 'नोटिफिकेशन चालू नहीं हो पाया।')
+                    await refreshPush()
+                  } finally {
+                    setPushBusy(false)
+                  }
+                }}
+                className="btn-primary px-4 py-2.5 text-xs sm:text-sm font-bold flex items-center gap-2 disabled:opacity-50"
+              >
+                <span>📲</span>
+                <span>{pushBusy ? 'चालू हो रहा है...' : 'फ़ोन नोटिफिकेशन चालू करें'}</span>
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  disabled={pushBusy}
+                  onClick={async () => {
+                    setPushBusy(true)
+                    try {
+                      const res = await sendTestPush()
+                      toast.success(res?.message || 'टेस्ट अलर्ट भेजा गया! 📲')
+                    } catch (err) {
+                      toast.error(err?.response?.data?.error || 'टेस्ट अलर्ट नहीं भेजा जा सका।')
+                    } finally {
+                      setPushBusy(false)
+                    }
+                  }}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm disabled:opacity-50"
+                >
+                  {pushBusy ? 'भेजा जा रहा...' : '🧪 टेस्ट नोटिफिकेशन भेजें'}
+                </button>
+                <button
+                  type="button"
+                  disabled={pushBusy}
+                  onClick={async () => {
+                    setPushBusy(true)
+                    try {
+                      const res = await unsubscribeFromPush()
+                      toast.success(res?.message || 'नोटिफिकेशन बंद कर दिया गया।')
+                      await refreshPush()
+                    } catch {
+                      toast.error('बंद करने में त्रुटि हुई।')
+                    } finally {
+                      setPushBusy(false)
+                    }
+                  }}
+                  className="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3.5 py-2 rounded-xl text-xs font-bold disabled:opacity-50"
+                >
+                  🔕 बंद करें
+                </button>
+              </>
+            )}
+          </div>
+        )}
+      </div>
 
     </div>
   )

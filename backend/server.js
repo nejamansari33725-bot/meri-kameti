@@ -9,6 +9,7 @@ if (process.env.NODE_ENV !== 'production') {
 
 const db = require('./database');
 const { uploadsDir } = require('./utils/storagePath');
+const { flushQueuedPushNotifications } = require('./utils/pushHelper');
 
 const app = express();
 app.set('etag', false);
@@ -48,11 +49,16 @@ app.use(async (req, res, next) => {
   }
 });
 
-// Await GitHub commit persistence ONLY when DB was actually modified (db.isDirty)
+// Flush queued web-push alerts and await GitHub persistence BEFORE sending HTTP response
 app.use((req, res, next) => {
   if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(req.method)) {
     const originalJson = res.json.bind(res);
     res.json = async function (data) {
+      try {
+        await flushQueuedPushNotifications(db);
+      } catch (err) {
+        console.warn('Web push flush warning:', err.message);
+      }
       try {
         if (db.isDirty) {
           await db.syncToGitHub();

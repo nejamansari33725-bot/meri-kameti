@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'apnaclub-shell-v1'
+const CACHE_VERSION = 'apnaclub-shell-v2'
 const SHELL_URLS = [
   '/manifest.webmanifest',
   '/icons/icon-192.png',
@@ -71,7 +71,7 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // Icons aur hashed static assets: Cache-first with background refresh
+  // Icons aur hashed static assets: Cache-first
   if (url.pathname.startsWith('/icons/') || url.pathname.startsWith('/assets/')) {
     event.respondWith(
       caches.match(request).then((cached) => {
@@ -86,4 +86,77 @@ self.addEventListener('fetch', (event) => {
       })
     )
   }
+})
+
+// Receive real Web Push notification (even when app is closed)
+self.addEventListener('push', (event) => {
+  let payload = {
+    title: 'Apna Club 🔔',
+    body: 'आपके लिए नया कमिटी अपडेट आया है।',
+    url: '/',
+    badgeCount: 1,
+    tag: 'apnaclub-alert'
+  }
+
+  if (event.data) {
+    try {
+      const parsed = event.data.json()
+      payload = {
+        ...payload,
+        ...parsed,
+        title: parsed.title || payload.title,
+        body: parsed.body || parsed.message || payload.body
+      }
+    } catch {
+      payload.body = event.data.text() || payload.body
+    }
+  }
+
+  const badgeTask = (async () => {
+    try {
+      if (self.navigator && typeof self.navigator.setAppBadge === 'function') {
+        const count = Number(payload.badgeCount || 0)
+        if (count > 0) {
+          await self.navigator.setAppBadge(count)
+        } else if (typeof self.navigator.clearAppBadge === 'function') {
+          await self.navigator.clearAppBadge()
+        }
+      }
+    } catch {}
+  })()
+
+  const notifTask = self.registration.showNotification(payload.title, {
+    body: payload.body,
+    icon: '/icons/icon-192.png',
+    badge: '/icons/favicon-64.png',
+    vibrate: [160, 75, 160],
+    tag: payload.tag || 'apnaclub-alert',
+    renotify: true,
+    data: { url: payload.url || '/' }
+  })
+
+  event.waitUntil(Promise.all([notifTask, badgeTask]))
+})
+
+// Open or focus Apna Club directly at the right screen when notification is tapped
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const targetPath = (event.notification.data && event.notification.data.url) || '/'
+  const fullTargetUrl = new URL(targetPath, self.location.origin).href
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+      for (const client of windowClients) {
+        if (client.url.startsWith(self.location.origin)) {
+          if (typeof client.navigate === 'function') {
+            return client.navigate(fullTargetUrl).then(() => client.focus()).catch(() => client.focus())
+          }
+          return client.focus()
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(fullTargetUrl)
+      }
+    })
+  )
 })

@@ -1,6 +1,14 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
+import toast from 'react-hot-toast'
 import api from '../api/axios'
+import {
+  isPushSupported,
+  getCurrentPushStatus,
+  subscribeToPush,
+  sendTestPush,
+  syncAppBadge
+} from '../utils/pushNotifications'
 
 const TYPE_ICONS = {
   payment_approved: '✅',
@@ -56,15 +64,25 @@ export default function NotificationBell({ isAdmin }) {
   const [notifications, setNotifications] = useState([])
   const [unreadCount, setUnreadCount] = useState(0)
   const [loading, setLoading] = useState(false)
+  const [pushStatus, setPushStatus] = useState({ supported: false, permission: 'default', subscribed: false, serverEnabled: false })
+  const [pushBusy, setPushBusy] = useState(false)
   const containerRef = useRef(null)
   const navigate = useNavigate()
   const location = useLocation()
 
+  const refreshPushStatus = async () => {
+    if (!isPushSupported()) return
+    const status = await getCurrentPushStatus()
+    setPushStatus(status)
+  }
+
   const fetchNotifications = async () => {
     try {
       const res = await api.get('/notifications')
+      const count = res.data?.unreadCount || 0
       setNotifications(res.data?.data || [])
-      setUnreadCount(res.data?.unreadCount || 0)
+      setUnreadCount(count)
+      syncAppBadge(count)
     } catch {
       // ignore transient errors
     }
@@ -72,6 +90,7 @@ export default function NotificationBell({ isAdmin }) {
 
   useEffect(() => {
     fetchNotifications()
+    refreshPushStatus()
   }, [location.pathname])
 
   useEffect(() => {
@@ -91,13 +110,44 @@ export default function NotificationBell({ isAdmin }) {
   const handleToggle = () => {
     const next = !open
     setOpen(next)
-    if (next) fetchNotifications()
+    if (next) {
+      fetchNotifications()
+      refreshPushStatus()
+    }
+  }
+
+  const handleEnablePush = async () => {
+    setPushBusy(true)
+    try {
+      const res = await subscribeToPush()
+      toast.success(res?.message || 'फ़ोन नोटिफिकेशन चालू हो गया! 🔔')
+      await refreshPushStatus()
+    } catch (err) {
+      toast.error(err?.message || 'फ़ोन नोटिफिकेशन चालू नहीं हो पाया।')
+      await refreshPushStatus()
+    } finally {
+      setPushBusy(false)
+    }
+  }
+
+  const handleTestPush = async () => {
+    setPushBusy(true)
+    try {
+      const res = await sendTestPush()
+      toast.success(res?.message || 'टेस्ट अलर्ट भेजा गया! 📲')
+    } catch (err) {
+      toast.error(err?.response?.data?.error || 'टेस्ट अलर्ट नहीं भेजा जा सका।')
+    } finally {
+      setPushBusy(false)
+    }
   }
 
   const handleItemClick = async (n) => {
     if (!n.is_read) {
       setNotifications(prev => prev.map(item => (item.id === n.id ? { ...item, is_read: 1 } : item)))
-      setUnreadCount(prev => Math.max(0, prev - 1))
+      const nextCount = Math.max(0, unreadCount - 1)
+      setUnreadCount(nextCount)
+      syncAppBadge(nextCount)
       api.put(`/notifications/${n.id}/read`).catch(() => {})
     }
     setOpen(false)
@@ -111,6 +161,7 @@ export default function NotificationBell({ isAdmin }) {
       await api.put('/notifications/read-all')
       setNotifications(prev => prev.map(item => ({ ...item, is_read: 1 })))
       setUnreadCount(0)
+      syncAppBadge(0)
     } catch {
       // ignore
     } finally {
@@ -158,6 +209,40 @@ export default function NotificationBell({ isAdmin }) {
               </button>
             )}
           </div>
+
+          {pushStatus.supported && pushStatus.serverEnabled && (
+            <div className="px-4 py-2 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between gap-2 text-[11px]">
+              {pushStatus.subscribed ? (
+                <>
+                  <span className="font-bold text-emerald-800">📲 फ़ोन स्क्रीन अलर्ट चालू है</span>
+                  <button
+                    type="button"
+                    onClick={handleTestPush}
+                    disabled={pushBusy}
+                    className="bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-lg font-bold disabled:opacity-50"
+                  >
+                    {pushBusy ? '...' : 'टेस्ट भेजें'}
+                  </button>
+                </>
+              ) : pushStatus.permission === 'denied' ? (
+                <span className="text-amber-800 font-semibold">
+                  ⚠️ ब्राउज़र सेटिंग्स से Notification Allow करें
+                </span>
+              ) : (
+                <>
+                  <span className="font-semibold text-slate-700">फ़ोन स्क्रीन पर अलर्ट पाएं</span>
+                  <button
+                    type="button"
+                    onClick={handleEnablePush}
+                    disabled={pushBusy}
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-bold shadow-sm disabled:opacity-50"
+                  >
+                    {pushBusy ? 'चालू हो रहा...' : '🔔 चालू करें'}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
 
           <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
             {notifications.length === 0 ? (

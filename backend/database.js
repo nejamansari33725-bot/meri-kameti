@@ -319,6 +319,7 @@ function dumpDatabaseToJSON() {
     notifications: wrapper.prepare('SELECT * FROM notifications').all(),
     committee_expenses: wrapper.prepare('SELECT * FROM committee_expenses').all(),
     activity_logs: wrapper.prepare('SELECT * FROM activity_logs').all(),
+    push_subscriptions: wrapper.prepare('SELECT * FROM push_subscriptions').all(),
     exported_at: new Date().toISOString()
   };
 }
@@ -448,6 +449,18 @@ function createSchema() {
       details TEXT,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
+
+    CREATE TABLE IF NOT EXISTS push_subscriptions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      endpoint TEXT UNIQUE NOT NULL,
+      p256dh TEXT NOT NULL,
+      auth TEXT NOT NULL,
+      user_agent TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    );
   `);
 
   try {
@@ -461,6 +474,7 @@ function populateTables(data) {
   db.exec('BEGIN TRANSACTION;');
   try {
     if (Array.isArray(data.activity_logs)) db.exec('DELETE FROM activity_logs;');
+    if (Array.isArray(data.push_subscriptions)) db.exec('DELETE FROM push_subscriptions;');
     if (Array.isArray(data.committee_expenses)) db.exec('DELETE FROM committee_expenses;');
     if (Array.isArray(data.notifications)) db.exec('DELETE FROM notifications;');
     if (Array.isArray(data.payout_requests)) db.exec('DELETE FROM payout_requests;');
@@ -632,6 +646,25 @@ function populateTables(data) {
           lg.target_name || null,
           lg.details || '',
           lg.created_at || new Date().toISOString()
+        ]);
+      }
+    }
+
+    if (Array.isArray(data.push_subscriptions)) {
+      for (const ps of data.push_subscriptions) {
+        if (!ps || !ps.endpoint || !ps.p256dh || !ps.auth) continue;
+        wrapper.prepare(`
+          INSERT OR REPLACE INTO push_subscriptions (id, user_id, endpoint, p256dh, auth, user_agent, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        `)._runRaw([
+          ps.id,
+          ps.user_id,
+          ps.endpoint,
+          ps.p256dh,
+          ps.auth,
+          ps.user_agent || null,
+          ps.created_at || new Date().toISOString(),
+          ps.updated_at || new Date().toISOString()
         ]);
       }
     }

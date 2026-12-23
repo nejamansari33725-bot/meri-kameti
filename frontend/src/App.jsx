@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './context/AuthContext'
 import Navbar from './components/Navbar'
 import MobileBottomNav from './components/MobileBottomNav'
 import InstallAppBanner from './components/InstallAppBanner'
+import PushPromptBar from './components/PushPromptBar'
 import ProtectedRoute from './components/ProtectedRoute'
 
 // Pages
@@ -29,6 +30,7 @@ function AppRoutes() {
   return (
     <div className="min-h-screen bg-gray-50">
       {user && <Navbar />}
+      {user && <PushPromptBar />}
       <div className={user ? 'pt-2 pb-24 md:pb-8' : ''}>
         <Routes>
           <Route path="/login" element={user ? <Navigate to={user.role === 'admin' ? '/admin' : '/dashboard'} /> : <Login />} />
