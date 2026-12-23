@@ -4500,5 +4500,17 @@
       "created_at": "2026-12-22 14:02:28"
     }
   ],
-  "exported_at": "2026-12-22T14:02:28.811Z"
+  "push_subscriptions": [
+    {
+      "id": 1,
+      "user_id": 2,
+      "endpoint": "https://fcm.googleapis.com/fcm/send/frZA0Msatns:APA91bHQJsRXdsBLinkEtTSqU838UD1eOhyjKol-tDoF4DHlM2w-VinhZGCVeMx-tyfLQXJXXeFz4dTHLDaJX1RNtHYsB4STopKI7DthoKtebWs2cjAd61g2Tnz8IBA7bFgGqa-uEn4O",
+      "p256dh": "BPEtRTZUXwUnmCaFGt9L_tbG3CRfOpUMEOETkNkm77zgWA-x9T9eXeuhDeZPKatY58MtJn5nGnMFYKkH58dqpnc",
+      "auth": "8U7Uc5V71kneR9RaVhg4UQ",
+      "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+      "created_at": "2026-12-23 05:31:37",
+      "updated_at": "2026-12-23 05:31:37"
+    }
+  ],
+  "exported_at": "2026-12-23T05:31:37.024Z"
 }
