@@ -556,6 +556,7 @@ router.delete('/:id', authMiddleware, adminOnly, (req, res) => {
 
   // Delete all member dependencies safely inside a transaction
   const deleteTx = db.transaction(() => {
+    try { db.prepare('DELETE FROM push_subscriptions WHERE user_id = ?').run(memberId); } catch(e){}
     try { db.prepare('DELETE FROM notifications WHERE user_id = ?').run(memberId); } catch(e){}
     try { db.prepare('DELETE FROM payout_requests WHERE user_id = ?').run(memberId); } catch(e){}
     try { db.prepare('DELETE FROM late_fines WHERE user_id = ?').run(memberId); } catch(e){}

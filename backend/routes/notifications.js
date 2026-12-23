@@ -95,14 +95,20 @@ router.post('/push-subscribe', authMiddleware, (req, res) => {
     }
 
     const userAgent = String(req.headers['user-agent'] || '').slice(0, 220);
-    const existing = db.prepare('SELECT id FROM push_subscriptions WHERE endpoint = ?').get(endpoint);
+    const existing = db.prepare('SELECT id, user_id, p256dh, auth FROM push_subscriptions WHERE endpoint = ?').get(endpoint);
 
     if (existing) {
-      db.prepare(`
-        UPDATE push_subscriptions
-        SET user_id = ?, p256dh = ?, auth = ?, user_agent = ?, updated_at = CURRENT_TIMESTAMP
-        WHERE id = ?
-      `).run(req.user.id, p256dh, auth, userAgent, existing.id);
+      const unchanged =
+        Number(existing.user_id) === Number(req.user.id) &&
+        existing.p256dh === p256dh &&
+        existing.auth === auth;
+      if (!unchanged) {
+        db.prepare(`
+          UPDATE push_subscriptions
+          SET user_id = ?, p256dh = ?, auth = ?, user_agent = ?, updated_at = CURRENT_TIMESTAMP
+          WHERE id = ?
+        `).run(req.user.id, p256dh, auth, userAgent, existing.id);
+      }
     } else {
       db.prepare(`
         INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth, user_agent)

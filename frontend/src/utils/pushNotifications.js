@@ -25,6 +25,25 @@ function urlBase64ToUint8Array(base64String) {
   return outputArray
 }
 
+async function getSwRegistration() {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+    return null
+  }
+  let reg = await navigator.serviceWorker.getRegistration().catch(() => null)
+  if (!reg) {
+    try {
+      reg = await navigator.serviceWorker.register('/sw.js')
+    } catch {
+      return null
+    }
+  }
+  const readyOrTimeout = await Promise.race([
+    navigator.serviceWorker.ready.catch(() => reg),
+    new Promise((resolve) => setTimeout(() => resolve(reg), 4000))
+  ])
+  return readyOrTimeout || reg
+}
+
 export async function syncAppBadge(unreadCount) {
   try {
     if (typeof navigator === 'undefined') return
@@ -48,11 +67,12 @@ export async function getCurrentPushStatus() {
   try {
     const [cfgRes, reg] = await Promise.all([
       api.get('/notifications/push-config'),
-      navigator.serviceWorker.ready
+      getSwRegistration()
     ])
     serverEnabled = Boolean(cfgRes.data?.enabled)
-    const sub = await reg.pushManager.getSubscription()
-    subscribed = Boolean(sub)
+    const deviceCount = Number(cfgRes.data?.deviceCount || 0)
+    const sub = reg?.pushManager ? await reg.pushManager.getSubscription().catch(() => null) : null
+    subscribed = Boolean(sub && deviceCount > 0)
   } catch {
     // ignore transient lookup failure
   }
@@ -78,7 +98,11 @@ export async function subscribeToPush() {
     throw new Error('नोटिफिकेशन चालू करने के लिए कृपया "Allow" दबाएँ (या ब्राउज़र सेटिंग से Allow करें)।')
   }
 
-  const reg = await navigator.serviceWorker.ready
+  const reg = await getSwRegistration()
+  if (!reg || !reg.pushManager) {
+    throw new Error('Service Worker अभी तैयार नहीं हुआ। कृपया पेज रीफ़्रेश करके दोबारा कोशिश करें।')
+  }
+
   let subscription = await reg.pushManager.getSubscription()
   if (!subscription) {
     subscription = await reg.pushManager.subscribe({
@@ -95,8 +119,8 @@ export async function subscribeToPush() {
 
 export async function unsubscribeFromPush() {
   if (!isPushSupported()) return
-  const reg = await navigator.serviceWorker.ready
-  const sub = await reg.pushManager.getSubscription()
+  const reg = await getSwRegistration()
+  const sub = reg?.pushManager ? await reg.pushManager.getSubscription().catch(() => null) : null
   const endpoint = sub ? sub.endpoint : ''
   if (sub) {
     await sub.unsubscribe().catch(() => {})

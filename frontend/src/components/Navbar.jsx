@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import api, { getImageUrl } from '../api/axios'
 import NotificationBell from './NotificationBell'
+import { syncAppBadge } from '../utils/pushNotifications'
 
 export default function Navbar() {
   const { user, logout, hasPermission, hasAnyHelperPermission } = useAuth()
@@ -13,6 +14,7 @@ export default function Navbar() {
   const [whatsappLink, setWhatsappLink] = useState('https://chat.whatsapp.com/GRIBOkERb9E4nly5vDJKcG?s=cl&p=a&mlu=4&ilr=4&iam=2')
 
   const handleLogout = () => {
+    syncAppBadge(0)
     logout()
     navigate('/login')
   }
